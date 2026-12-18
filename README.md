@@ -1,8 +1,11 @@
 # Tight Universal Upper Bounds for All Strong Uniquely Solvable Puzzles via the F_2^2 Group Algebra
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25396350.svg)](https://doi.org/10.5281/zenodo.25396350)
+
 This repository contains the compiled preprint (`paper/main.pdf`, source in `paper/main.tex`), the standalone Python verification suite (`scripts/verify_strong_usp_bounds.py`), and the single-file Lean 4 formalization (`lean/Post2026PnP/StrongUSPCapacityBound.lean`) proving sharp universal upper bounds for all Strong Uniquely Solvable Puzzles (tight and non-tight) and characterizing non-tight block-tensor obstructions.
 
 Author: Arseniy Varlamov (Central University, `arceniyvarlamov@gmail.com`)
+Zenodo DOI (latest version): https://doi.org/10.5281/zenodo.25396350 (v1.0.1: https://doi.org/10.5281/zenodo.25396351)
 
 ## Summary of Verified Results
 
