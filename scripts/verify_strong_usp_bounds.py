@@ -95,8 +95,11 @@ def exact_orbit_sinkhorn(T, iters=300):
         G1 /= np.linalg.norm(G1)
         G2 /= np.linalg.norm(G2)
         G3 /= np.linalg.norm(G3)
-        Tc = np.einsum("ia,jb,kc,abc->ijk", G1, G2, G3, T0, optimize=True)
-        Tc /= np.linalg.norm(Tc)
+        Tc_next = np.einsum("ia,jb,kc,abc->ijk", G1, G2, G3, T0, optimize=True)
+        nrm = float(np.linalg.norm(Tc_next))
+        if nrm <= 1e-300 or not np.isfinite(nrm):
+            break
+        Tc = Tc_next / nrm
 
     n2 = float(np.sum(Tc * Tc))
     Hs = []
