@@ -1,0 +1,11 @@
+name = "post_2026_pnp"
+version = "0.1.0"
+defaultTargets = ["Post2026PnP"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Post2026PnP"

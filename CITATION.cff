@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this paper, verification script, or Lean 4 artifact, please cite it as below."
+type: software
+title: "Tight Universal Upper Bounds for All Strong Uniquely Solvable Puzzles via the F_2^2 Group Algebra"
+authors:
+  - family-names: "Varlamov"
+    given-names: "Arseniy"
+    affiliation: "Central University"
+    email: "arceniyvarlamov@gmail.com"
+repository-code: "https://github.com/ArseniyVarlamov/strong-usp-capacity-bound"
+date-released: 2026-12-18
+license: MIT
+keywords:
+  - matrix multiplication
+  - strong uniquely solvable puzzles
+  - slice rank
+  - group algebras
+  - tensor subrank
+  - Lean 4

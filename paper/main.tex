@@ -1,0 +1,864 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=0.78in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\MM}{\mathrm{MM}}
+\newcommand{\sr}{\mathrm{sr}}
+\newcommand{\asr}{\widetilde{\mathrm{sr}}}
+\newcommand{\Hdet}{\mathrm{Hdet}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\codim}{\mathrm{codim}}
+\newcommand{\Disc}{\mathrm{Disc}}
+\newcommand{\CSUSP}{C_{\mathrm{SUSP}}}
+\newcommand{\wCKSU}{\omega_{\mathrm{CKSU}}}
+\newcommand{\Mnt}{M_{\mathrm{nt3}}}
+
+\title{\vspace{-1.5em}\textbf{Tight Universal Upper Bounds for All Strong Uniquely Solvable Puzzles via the $\F_2^2$ Group Algebra}}
+
+\author{Arseniy Varlamov\\
+\small Central University\\
+\small \texttt{arceniyvarlamov@gmail.com}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Strong uniquely solvable puzzles (Strong USPs) were introduced by Cohn, Kleinberg, Szegedy, and Umans (FOCS 2005) to construct fast matrix multiplication algorithms via wreath-product group algebras. Following the slice-rank disproof of the Strong USP Conjecture by Blasiak, Church, Cohn, Grochow, Naslund, Sawin, and Umans (2017), we determine the exact sharp upper bound obtainable from finite-abelian group-algebra embeddings and characterize the tensor obstructions governing non-tight Strong USPs.
+
+First, we give a self-contained ten-line proof that every Strong USP $U \subseteq \{1, 2, 3\}^k$ (tight or non-tight, for every $k \ge 1$) satisfies $(|U|!)^{1/(|U| k)} \le (3/2)^{4/3}$ and $|U| < e \cdot (3/2)^{4k/3}$. This yields the asymptotic capacity bound $\CSUSP \le (3/2)^{4/3} = 1.717071\dots$ and the unconditional matrix multiplication lower barrier $\wCKSU \ge 10\log_3(2) - 4 = 2.309297\dots$, tightening the cyclic $\F_3$ bound $1.735607\dots$ ($\omega \ge 2.279977\dots$) via the isomorphism $T_{(\F_2^2)^{3sk}} \cong_{\F_2} W_3^{\otimes 6sk}$ and a three-line Behrend coordinate restriction.
+
+Second, we prove that $(G, p) = (\F_2^2, 2)$ is the unique global minimizer of the group-algebra capacity bound across all infinitely many finite abelian groups $G$ ($|G| \ge 3$) and all field characteristics, via an analytic tail certificate ($c_\infty = 0.841434\dots$) corroborated by an exhaustive scan of all $180$ pairs with $3 \le |G| \le 64$.
+
+Third, we establish a Characteristic-2 Hyperdeterminant Slice-Rank Criterion showing that every Strong USP support tensor $M(U)$ has full slice rank $|U|$ in characteristics $2$ and $0$. In contrast, explicit integer block tensors $T_6$ ($\sr_{\F}(T_6) \le 5 < 6$) and $\mathcal{B}_{3q^2}$ ($\sr_{\F}(\mathcal{B}_{3q^2}) \le 2q^2 + q\lceil q/2 \rceil < 3q^2$ for all $q \ge 2$) over the minimal non-tight support $\Mnt$ refute block-tensor slice-rank supermultiplicativity and universal $\Aut(\MM_{\langle q \rangle})$-twisted hyperdeterminant nonvanishing, explaining why permutation-lifting is indispensable. We also prove the border-subrank collapse $\underline{Q}_{\C}(\Mnt) = 2 < 3$ via the elliptic invariant $j = 13997521/225$, certify a non-tight Strong USP atlas at $k = 4, 5, 6$, and delineate the remaining open window $C \in (1.671375, 1.717071]$ below $2.371339$.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+The matrix multiplication exponent $\omega$ is the infimum of real numbers $\tau$ such that two $n \times n$ matrices can be multiplied using $O(n^\tau)$ arithmetic operations. Cohn and Umans~\cite{CU03} introduced a group-theoretic approach that embeds matrix multiplication into the group algebra $\C[G]$ of a finite group $G$ via subsets satisfying the triple product property. In follow-up work, Cohn, Kleinberg, Szegedy, and Umans (CKSU)~\cite{CKSU05} introduced \emph{uniquely solvable puzzles} (USPs) and \emph{strong uniquely solvable puzzles} (Strong USPs) inside $\{1, 2, 3\}^k$. A Strong USP $U$ of width $k$ and size $s = C^k$ produces a simultaneous triple product property inside wreath products $(\Z/m\Z)^k \wr S_n$, yielding the upper bound
+\begin{equation}\label{eq:cksu_intro}
+\omega \le \wCKSU(U) := \min_{m \ge 3,\, m \in \Z} \frac{3 \log\!\bigl(m / C_{\mathrm{eff}}(U)\bigr)}{\log(m - 1)}, \qquad C_{\mathrm{eff}}(U) := (|U|!)^{1 / (|U| k)}.
+\end{equation}
+For a family of Strong USPs of width $k \to \infty$ and size $(C - o(1))^k$, Stirling's approximation gives $C_{\mathrm{eff}}(U) \to C$, recovering the asymptotic form $\omega \le \min_{m \ge 3} 3\log(m / C) / \log(m - 1)$.
+CKSU proved a universal packing upper bound $\CSUSP \le 3 / 2^{2/3} \approx 1.889882$ for the asymptotic Strong USP capacity $\CSUSP := \limsup_{k \to \infty} s_{\max}(k)^{1/k}$, constructed Strong USPs with capacity at least $2^{2/3} \approx 1.587401$ (giving $\omega < 2.48$, and $\omega < 2.41$ via simultaneous constructions), and posed Conjecture~3.4: if $\CSUSP = 3 / 2^{2/3}$, then setting $m = 3$ in~\eqref{eq:cksu_intro} would prove $\omega = 2$.
+
+Alon, Shpilka, and Umans~\cite{ASU13} linked the Strong USP Conjecture to extremal combinatorics by proving that a multicolored variant of the Erd\H{o}s-Rado Sunflower Conjecture implies $\CSUSP < 3 / 2^{2/3}$. Following the polynomial-method breakthrough of Croot, Lev, and Pach~\cite{CLP17} and Ellenberg and Gijswijt~\cite{EG17}, Tao~\cite{Tao16} reformulated the argument through the \emph{slice rank} of $3$-tensors. Blasiak, Church, Cohn, Grochow, Naslund, Sawin, and Umans (BCGNSU)~\cite{BCGNSU17} then bounded tri-colored sum-free sets in abelian groups of bounded exponent and disproved the Strong USP Conjecture unconditionally via CKSU's permutation-lifting reduction, showing that Strong USPs cannot achieve $\omega = 2$. Subsequent work sharpened the understanding of tri-colored sum-free sets~\cite{Kleinberg16,KSS18}, sunflower-free families~\cite{NS17}, fixed nonabelian group powers $G^n$~\cite{Sawin18}, generalized corners~\cite{Pratt24}, and computer-aided constructions of small-width and simplifiable Strong USPs~\cite{AJX23,AL23}. On the algorithmic side, Alman, Duan, Vassilevska Williams, Xu, Xu, and Zhou~\cite{ADWXXZ25} recently improved the upper bound on matrix multiplication to $\omega \le 2.371339$, while Alman~\cite{Alman21} proved that laser-method analyses of the Coppersmith-Winograd family $\mathrm{CW}_q$ cannot cross $\omega = 2.168053$.
+
+Two natural quantitative and structural questions remain. First, what is the sharpest explicit finite-$k$ and asymptotic upper bound on $\CSUSP$ (and lower bound on $\wCKSU$) obtainable from embedding Strong USPs into finite abelian group algebras, and which group-characteristic pair $(G, p)$ is globally optimal? Second, because general Strong USPs need not be \emph{tight} (torus-degenerable to a diagonal tensor) starting already at width $k = 4$, why does a direct slice-rank argument on the group-algebra block tensor fail for non-tight Strong USPs, making permutation-lifting essential?
+
+\subsection{Summary of Results}
+
+This paper resolves both questions with complete proofs and reproducible computational certificates.
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Sharp universal bound for all Strong USPs (Theorem~\ref{thm:main_ceiling}, Corollary~\ref{cor:cksu_barrier}).} Every Strong USP $U \subseteq \{1, 2, 3\}^k$ (tight or non-tight, for every $k \ge 1$) obeys
+\[
+(|U|!)^{1/(|U| k)} \le \left(\frac{3}{2}\right)^{4/3}, \qquad |U| < e \cdot \left(\frac{3}{2}\right)^{\frac{4}{3} k} = e \cdot (1.717071\dots)^k.
+\]
+Hence $\CSUSP \le (3/2)^{4/3} = 1.71707136\dots$, and every CKSU wreath-product algorithm built from arbitrary Strong USPs obeys $\wCKSU \ge 10\log_3(2) - 4 = 2.30929753\dots$ (uniquely at $m = 4$, continuous relaxation $2.306655\dots$ at $m \approx 4.327$), improving the cyclic $\F_3$ bound $1.735607\dots$ ($\omega \ge 2.279977\dots$) via a ten-line proof using $T_{\F_2^2} \cong_{\F_2} W_3^{\otimes 2}$ and a three-line Behrend coordinate restriction.
+
+\item \textbf{Unique global optimality of $(\F_2^2, 2)$ over all finite abelian groups (Theorem~\ref{thm:global_opt}).} Across all finite abelian groups $G = (\prod_{j=1}^r \Z / p^{a_j}\Z) \times H$ ($|G| \ge 3$, $p \nmid |H|$) and all field characteristics, the exact group-algebra capacity bound $B(G, p) = |H| (\prod_j \Gamma_{p^{a_j}}) / (|G| - 1)^{2/3}$ attains its unique global minimum at $(G, p) = (\F_2^2, 2)$. We prove this analytically for all infinite groups via $\Gamma_d / d > c_\infty = 0.841434\dots$ and confirm it across all $180$ pairs with $3 \le |G| \le 64$, alongside a Jennings filtration comparison for $D_4$ and $Q_8$ ($B \le 1.877920$).
+
+\item \textbf{Characteristic-2 hyperdeterminant criterion and exact block-tensor collapse (Theorems~\ref{thm:char2_hdet} and~\ref{thm:block_refutation}).} A ten-line involution proof shows that $\Hdet_1(M) \ne 0$ in characteristic $2$ implies $\sr_{\F}(M) = s$, and discrete valuation specialization lifts this to characteristic $0$, proving $\sr_{\F}(M(U)) = |U|$ for every Strong USP $U$ in both characteristics. By contrast, explicit integer block tensors $T_6$ ($\sr_{\F}(T_6) \le 5 < 6$) and $\mathcal{B}_{3q^2}$ ($\sr_{\F}(\mathcal{B}_{3q^2}) \le 2q^2 + q\lceil q/2 \rceil < 3q^2$ for all $q \ge 2$) over the minimal non-tight support $\Mnt$ refute block-tensor slice-rank supermultiplicativity and force $\Aut(\MM_{\langle q \rangle})$-twisted $\Hdet_1$ to vanish identically once $R > \frac{5}{6} q^2$.
+
+\item \textbf{Border-subrank collapse and certified non-tight atlas (Theorem~\ref{thm:border_collapse}, Section~\ref{sec:atlas}).} Non-diagonal $\GL_3^3$-border degeneration to $I_3$ also fails for $\Mnt$: its determinant cubic is smooth over $\C$, $\overline{\F}_2$, and $\overline{\F}_p$ ($p \ge 7$) with $j = 13997521/225 \ne \infty$, yielding $\underline{Q}_{\C}(\Mnt) = 2 < 3$. We certify non-tight Strong USPs at $k = 4, 5, 6$ and audit the realized group-algebra block tensor $\mathcal{B}(U_{4,\mathrm{nt}}) \subset T_{\F_3^4}$.
+\end{enumerate}
+
+\subsection{Literature Positioning}
+
+Table~\ref{tab:lit} places our quantitative bounds in the context of prior work on Strong USPs and fast matrix multiplication. Because BCGNSU~\cite{BCGNSU17} already established qualitatively that $\CSUSP < 3 / 2^{2/3}$, our contribution in Sections~\ref{sec:main_bound} and~\ref{sec:global_opt} is to determine the exact optimum over all finite abelian group algebras, simplify the proof to a completely self-contained ten-line characteristic-$2$ argument, obtain an explicit finite-$k$ inequality with constant $e$, and narrow the open window below the current best exponent $2.371339$~\cite{ADWXXZ25} to $C \in (1.671375, 1.717071]$.
+
+\begin{table}[htb]
+\centering
+\caption{Quantitative comparison of Strong USP capacity bounds and CKSU matrix multiplication thresholds.}
+\label{tab:lit}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Result / Threshold & Capacity $C$ & CKSU $\omega$ (opt $m$) & Scope \\
+\midrule
+CKSU constructive lower bound~\cite{CKSU05} & $2^{2/3} = 1.587401$ & $\le 2.4785$ ($m=6$) & Explicit Strong USPs \\
+Threshold to beat ADWZZ~\cite{ADWXXZ25} & $1.671375$ & $2.371339$ ($m=5$) & Open target window \\
+\textbf{Theorem~\ref{thm:main_ceiling} ($G = \F_2^2$, char $2$)} & $\mathbf{(3/2)^{4/3} = 1.717071}$ & $\mathbf{\ge 2.309298}$ ($m=4$) & \textbf{All Strong USPs, all $k \ge 1$} \\
+Cyclic $\F_3$ group algebra~\cite{BCGNSU17,KSS18} & $\Gamma_3 / 2^{2/3} = 1.735607$ & $\ge 2.279977$ ($m=4$) & All Strong USPs via $U_{\mathrm{perm}}$ \\
+Cyclic $\Z / 4\Z$ (char $2$) & $\Gamma_4 / 3^{2/3} = 1.735852$ & $\ge 2.279591$ ($m=4$) & All Strong USPs via $U_{\mathrm{perm}}$ \\
+Threshold to beat $\mathrm{CW}_q$ laser~\cite{Alman21} & $1.808223$ & $2.168053$ ($m=4$) & Permanently sealed \\
+CKSU Lemma 3.2 packing cap~\cite{CKSU05} & $3 / 2^{2/3} = 1.889882$ & $2.000000$ ($m=3$) & Ordinary and Strong USPs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All numerical verifications, group scans, linear and integer programs, exact-orbit Kempf-Ness scalings, and finite-field checks reported in this paper are reproduced by the standalone script \texttt{verify\_strong\_usp\_bounds.py} (zero warnings under Python \texttt{-W error}, runtime under $5$ seconds).
+
+\section{Preliminaries}\label{sec:prelim}
+
+For a positive integer $n$, we write $[n] := \{1, \dots, n\}$ and let $S_n$ denote the symmetric group on $[n]$.
+
+\begin{definition}[Strong USP and Local Strong USP~\cite{CKSU05}]\label{def:susp}
+A subset $U = \{u_1, \dots, u_s\} \subseteq \{1, 2, 3\}^k$ of width $k$ and size $s = |U|$ is a \emph{Strong Uniquely Solvable Puzzle} (Strong USP) if for every triple of permutations $\pi_1, \pi_2, \pi_3 \in S_s$, either $\pi_1 = \pi_2 = \pi_3$, or there exist indices $r \in [s]$ and $i \in [k]$ such that \emph{exactly two} of the three equalities
+\begin{equation}\label{eq:exact_two}
+u_{\pi_1(r), i} = 1, \qquad u_{\pi_2(r), i} = 2, \qquad u_{\pi_3(r), i} = 3
+\end{equation}
+hold. A Strong USP $U$ is \emph{local} if for every non-constant triple $(a, b, c) \in [s]^3$ (that is, not $a = b = c$), there exists $i \in [k]$ such that exactly two of $(u_{a, i} = 1, u_{b, i} = 2, u_{c, i} = 3)$ hold.
+\end{definition}
+
+To any subset $U = \{u_1, \dots, u_s\} \subseteq \{1, 2, 3\}^k$ we associate its \emph{support tensor} $M(U) \in \{0, 1\}^{s \times s \times s}$ defined by $M(U)_{a, b, c} = 1$ if and only if no coordinate $i \in [k]$ satisfies exactly two of $(u_{a, i} = 1, u_{b, i} = 2, u_{c, i} = 3)$. Since each entry $u_{a, i} \in \{1, 2, 3\}$ satisfies exactly one of those three conditions, $M(U)_{a, a, a} = 1$ for all $a \in [s]$. A \emph{transversal} of an $s \times s \times s$ tensor $M$ is a pair $(\sigma, \tau) \in S_s \times S_s$ such that $\prod_{a=1}^s M_{a, \sigma(a), \tau(a)} \ne 0$. Setting $\sigma = \pi_2 \pi_1^{-1}$ and $\tau = \pi_3 \pi_1^{-1}$ yields an exact equivalence: $U$ is a Strong USP if and only if the identity pair $(\mathrm{id}, \mathrm{id})$ is the unique transversal of $M(U)$, and $U$ is local if and only if $M(U) = I_s$, where $I_s := \sum_{a=1}^s e_a \otimes e_a \otimes e_a$ is the $s \times s \times s$ unit tensor.
+
+\begin{definition}[Tightness and Farkas Duality]\label{def:tight}
+A tensor $M \in \F^{s \times s \times s}$ with diagonal $\{(a, a, a) : a \in [s]\} \subseteq \supp(M)$ is \emph{tight} (diagonally torus-degenerable to $I_s$) if there exist real weights $\alpha, \beta, \gamma \in \R^s$ such that $\alpha_a + \beta_b + \gamma_c \ge 0$ for all $(a, b, c) \in \supp(M)$, with equality if and only if $a = b = c$. A Strong USP $U$ is \emph{tight} if $M(U)$ is tight, and \emph{non-tight} otherwise.
+\end{definition}
+
+By Farkas's lemma, setting $\Delta_s := \{(a, a, a) : a \in [s]\}$, a Strong USP $U$ is non-tight if and only if the linear program maximizing $\sum_{(a,b,c) \in \supp(M(U)) \setminus \Delta_s} x_{a,b,c}$ over nonnegative weights $x_{a,b,c} \ge 0$ with all three marginals equal to $1$ on every index $1, \dots, s$ has a strictly positive optimum. Every local Strong USP is trivially tight (with $\alpha = \beta = \gamma = 0$), and every simplifiable Strong USP in the sense of Anderson and Le~\cite{AL23} is also tight, whereas general Strong USPs can be non-tight starting at $k = 4, s = 5$ (Section~\ref{sec:atlas}).
+
+\begin{definition}[Tensor Restriction, Slice Rank, and Subrank]\label{def:tensor_ops}
+Let $\F$ be a field and let $T \in \F^{n_1 \times n_2 \times n_3}$ and $T' \in \F^{m_1 \times m_2 \times m_3}$ be $3$-tensors.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item $T'$ is a \emph{restriction} of $T$, written $T \ge_{\F} T'$, if there exist linear maps $L_i : \F^{n_i} \to \F^{m_i}$ ($i = 1, 2, 3$) such that $(L_1 \otimes L_2 \otimes L_3)(T) = T'$. It is a \emph{coordinate restriction} if each $L_i$ projects onto a subset of standard basis vectors. When $m_i = n_i$, $T'$ is a \emph{border degeneration} of $T$, written $T \unrhd_{\F} T'$, if $T'$ lies in the Zariski closure $\overline{\End(\F^{n_1}) \times \End(\F^{n_2}) \times \End(\F^{n_3}) \cdot T}$.
+\item A nonzero tensor is a \emph{slice} if it has the form $u \otimes B$ (mode $1$), $v \otimes_2 A$ (mode $2$), or $w \otimes_3 C$ (mode $3$), where $u, v, w$ are vectors and $A, B, C$ are matrices. The \emph{slice rank} $\sr_{\F}(T)$ is the minimum integer $r$ such that $T$ is a sum of $r$ slices~\cite{Tao16}. The \emph{asymptotic slice rank} is $\asr_{\F}(T) := \lim_{N \to \infty} \sr_{\F}(T^{\otimes N})^{1/N}$ whenever the limit exists.
+\item The \emph{subrank} is $Q_{\F}(T) := \max \{R \in \Z_{\ge 0} : T \ge_{\F} I_R\}$, and the \emph{border subrank} is $\underline{Q}_{\F}(T) := \max \{R \in \Z_{\ge 0} : T \unrhd_{\F} I_R\}$~\cite{Strassen87}.
+\end{enumerate}
+\end{definition}
+
+We use three standard properties of slice rank. First, slice rank is monotone under restriction ($T \ge_{\F} T' \implies \sr_{\F}(T) \ge \sr_{\F}(T')$) and subadditive under direct sum ($\sr_{\F}(T_1 \oplus T_2) \le \sr_{\F}(T_1) + \sr_{\F}(T_2)$). Second, viewing $T$ as a trilinear form on $\F^{n_1} \times \F^{n_2} \times \F^{n_3}$, we have the hyperplane-vanishing characterization: $\sr_{\F}(T) \le r$ if and only if there exist subspaces $H_i \subseteq \F^{n_i}$ ($i = 1, 2, 3$) with $\codim(H_1) + \codim(H_2) + \codim(H_3) \le r$ such that $T|_{H_1 \times H_2 \times H_3} \equiv 0$. (Given such $H_i$, choosing complements $\F^{n_i} = W_i \oplus H_i$ with $\dim W_i = \codim(H_i)$ and expanding $T$ discards the $H_1 \otimes H_2 \otimes H_3$ component and groups the remaining terms into at most $\sum_i \dim W_i$ slices.) Third, by Tao's Diagonal Lemma~\cite{Tao16}, $\sr_{\F}(I_R) = R$ over every field $\F$.
+
+For a finite group $(G, \cdot)$ (written additively when $G$ is abelian), the \emph{group-algebra zero-sum tensor} over a field $\F$ is
+\[
+T_G := \sum_{\substack{x, y, z \in G \\ x y z = 1_G}} e_x \otimes e_y \otimes e_z \in \F^{G \times G \times G}.
+\]
+Permuting the third basis via $e_z \mapsto e_{z^{-1}}$ shows that $T_G$ is isomorphic to the structure tensor of the group algebra $\F[G]$, and $T_{G^K} \cong_{\F} T_G^{\otimes K}$. We denote the $q \times q \times q$ matrix multiplication tensor by
+\[
+\MM_{\langle q \rangle} := \sum_{a, b, c = 0}^{q - 1} e_{(a, b)} \otimes e_{(b, c)} \otimes e_{(c, a)} \in \F^{q^2 \times q^2 \times q^2},
+\]
+and write $I_S \boxtimes T$ for the Kronecker product (a direct sum of $S$ disjoint copies of $T$).
+
+\section{Universal Characteristic-2 Upper Bound for All Strong USPs}\label{sec:main_bound}
+
+We first record the exact coordinate projection of a balanced local Strong USP into any group-algebra tensor $T_{G^{3sk}}$, and the three-line Behrend coordinate restriction of $\MM_{\langle Q \rangle}$ over any field.
+
+\begin{lemma}[Balanced Local Strong USP Projection]\label{lem:group_proj}
+Let $U \subseteq \{1, 2, 3\}^k$ be any Strong USP of size $s = |U|$ and width $k \ge 1$, and let $G$ be any finite group of order $d = |G| \ge 3$. Over every field $\F$,
+\begin{equation}\label{eq:group_proj}
+T_G^{\otimes 3 s k} \ge_{\F} I_{(s!)^3} \boxtimes \MM_{\langle (d - 1)^{s k} \rangle}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We proceed in three elementary steps.
+
+\emph{Step 1 (Permutation-lifting, CKSU~\cite[Proposition~6.3]{CKSU05}).} Since $U$ is a Strong USP, its $s$ rows $u_1, \dots, u_s$ are distinct. Define
+\[
+U_{\mathrm{perm}} := \bigl\{w(\pi) := (u_{\pi(1)}, u_{\pi(2)}, \dots, u_{\pi(s)}) : \pi \in S_s\bigr\} \subseteq \{1, 2, 3\}^{s k},
+\]
+so $|U_{\mathrm{perm}}| = s!$. For any triple $(w(\pi_1), w(\pi_2), w(\pi_3))$ in $U_{\mathrm{perm}}^3$ that is not constant, the permutations $\pi_1, \pi_2, \pi_3 \in S_s$ are not all equal. By Definition~\ref{def:susp} for $U$, there exist $r \in [s]$ and $i \in [k]$ such that exactly two of $(u_{\pi_1(r), i} = 1, u_{\pi_2(r), i} = 2, u_{\pi_3(r), i} = 3)$ hold. At coordinate $j = (r - 1)k + i \in [sk]$, the exact same two equalities hold for $(w(\pi_1), w(\pi_2), w(\pi_3))$. Hence $U_{\mathrm{perm}}$ is a local Strong USP. Every row $w(\pi) \in U_{\mathrm{perm}}$ is a rearrangement of the $s$ rows of $U$, so every row of $U_{\mathrm{perm}}$ has the exact same symbol counts $(N_1, N_2, N_3)$, where $N_t := \sum_{r=1}^s |\{i \in [k] : u_{r, i} = t\}|$ and $N_1 + N_2 + N_3 = s k$.
+
+\emph{Step 2 (Three-fold cyclic symmetrization).} Let $\sigma = (1\,2\,3) \in S_3$ act coordinatewise on $\{1, 2, 3\}^{sk}$. For any non-constant triple $(\sigma(w_1), \sigma(w_2), \sigma(w_3))$ in $\sigma(U_{\mathrm{perm}})^3$, the conditions $(\sigma(w_1)_j = 1, \sigma(w_2)_j = 2, \sigma(w_3)_j = 3)$ are equivalent to $(w_{2, j} = 1, w_{3, j} = 2, w_{1, j} = 3)$, which holds in exact count two at some coordinate $j$ because $(w_2, w_3, w_1)$ is a non-constant triple in the local Strong USP $U_{\mathrm{perm}}$. The same argument applies to $\sigma^2(U_{\mathrm{perm}})$. Since local Strong USPs are closed under Cartesian products,
+\[
+U^* := U_{\mathrm{perm}} \times \sigma(U_{\mathrm{perm}}) \times \sigma^2(U_{\mathrm{perm}}) \subseteq \{1, 2, 3\}^{3 s k}
+\]
+is a local Strong USP of size $S := (s!)^3$ and width $K^* := 3 s k$. Because every row of $U_{\mathrm{perm}}$, $\sigma(U_{\mathrm{perm}})$, and $\sigma^2(U_{\mathrm{perm}})$ has symbol counts $(N_1, N_2, N_3)$, $(N_3, N_1, N_2)$, and $(N_2, N_3, N_1)$ respectively, every row $\alpha \in U^*$ has exact balanced symbol counts $(sk, sk, sk)$ with zero loss of size.
+
+\emph{Step 3 (Exact coordinate projection into $T_{G^{K^*}}$).} Let $1_G$ be the identity element of $G$ and write $G^\times := G \setminus \{1_G\}$, so $|G^\times| = d - 1$. For each $\alpha, \beta, \gamma \in U^*$, define subsets of $G^{K^*}$:
+\begin{align*}
+A_\alpha &:= \{x \in G^{K^*} : x_j = 1_G \iff \alpha_j = 1\}, \\
+B_\beta &:= \{y \in G^{K^*} : y_j = 1_G \iff \beta_j = 2\}, \\
+C_\gamma &:= \{z \in G^{K^*} : z_j = 1_G \iff \gamma_j = 3\}.
+\end{align*}
+The families $\{A_\alpha\}_{\alpha \in U^*}$, $\{B_\beta\}_{\beta \in U^*}$, and $\{C_\gamma\}_{\gamma \in U^*}$ are pairwise disjoint. Indeed, if $A_\alpha \cap A_{\alpha'} \ne \emptyset$ for $\alpha \ne \alpha'$, then $\alpha_j = 1 \iff \alpha'_j = 1$ for all $j \in [K^*]$, so at every coordinate $j$ exactly one of $(\alpha_j = 1, \alpha'_j = 2, \alpha'_j = 3)$ holds, contradicting locality of $U^*$ on the non-constant triple $(\alpha, \alpha', \alpha')$. Disjointness of $\{B_\beta\}$ and $\{C_\gamma\}$ follows identically from the triples $(\beta', \beta, \beta')$ and $(\gamma', \gamma', \gamma)$.
+
+Now restrict $T_{G^{K^*}} = T_G^{\otimes K^*}$ to the coordinate subspaces spanned by $\bigsqcup_{\alpha \in U^*} A_\alpha$, $\bigsqcup_{\beta \in U^*} B_\beta$, and $\bigsqcup_{\gamma \in U^*} C_\gamma$. If $(\alpha, \beta, \gamma) \in (U^*)^3$ is not constant, locality of $U^*$ yields a coordinate $j \in [K^*]$ where exactly two of $(x_j, y_j, z_j)$ equal $1_G$ and the third lies in $G^\times$, forcing $x_j y_j z_j \ne 1_G$. Thus every off-diagonal block vanishes identically. For each diagonal block $(\alpha, \alpha, \alpha)$, partition $[K^*] = I_1 \sqcup I_2 \sqcup I_3$ with $I_t = \{j : \alpha_j = t\}$ and $|I_t| = s k$, and set $q := (d - 1)^{sk}$. Writing $x \in A_\alpha$ via $(u_2, u_3) := (x|_{I_2}, (x|_{I_3})^{-1}) \in (G^\times)^{I_2} \times (G^\times)^{I_3}$, $y \in B_\alpha$ via $(v_3, v_1) := (y|_{I_3}, (y|_{I_1})^{-1})$, and $z \in C_\alpha$ via $(w_1, w_2) := (z|_{I_1}, (z|_{I_2})^{-1})$ (where inversion is taken coordinatewise, a bijection on $G^\times$), the relation $x y z = 1$ in $G^{K^*}$ holds if and only if $u_3 = v_3$, $v_1 = w_1$, and $w_2 = u_2$. Each diagonal block is therefore identical to $\MM_{\langle q \rangle}$ after relabeling basis vectors, proving~\eqref{eq:group_proj}.
+\end{proof}
+
+\begin{lemma}[Behrend Coordinate Restriction]\label{lem:behrend}
+Let $Q \ge 3$ be an integer, set $m := \lfloor Q / 3 \rfloor$, and let $B \subseteq \{0, 1, \dots, m - 1\}$ contain no nontrivial $3$-term arithmetic progression (that is, $b_1 + b_2 = 2 b_3$ with $b_1, b_2, b_3 \in B$ implies $b_1 = b_2 = b_3$). Then over every field $\F$,
+\begin{equation}\label{eq:behrend_rest}
+\MM_{\langle Q \rangle} \ge_{\F} I_{m |B|}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For every $(x, b) \in \{0, \dots, m - 1\} \times B$, the integers $x$, $x + b$, and $x + 2 b$ lie in $\{0, \dots, 3 m - 3\} \subset \{0, \dots, Q - 1\}$. Restrict $\MM_{\langle Q \rangle}$ to the standard matrix-unit subsets
+\[
+\mathcal{A} := \{E_{x, x + b}\}, \qquad \mathcal{B} := \{E_{x + b, x + 2 b}\}, \qquad \mathcal{C} := \{E_{x + 2 b, x}\}
+\]
+indexed by $(x, b) \in \{0, \dots, m - 1\} \times B$. Each map $(x, b) \mapsto E_{\cdot, \cdot}$ is injective, so $|\mathcal{A}| = |\mathcal{B}| = |\mathcal{C}| = m |B|$. A triple indexed by $((x_1, b_1), (x_2, b_2), (x_3, b_3))$ has a nonzero entry in $\MM_{\langle Q \rangle}$ if and only if
+\[
+x_3 = x_1, \qquad x_1 + b_1 = x_2 + b_2, \qquad x_2 + 2 b_2 = x_3 + 2 b_3.
+\]
+Subtracting the second equation from the third and substituting $x_3 = x_1$ gives $b_2 = 2 b_3 - b_1$, or $b_1 + b_2 = 2 b_3$. Since $B$ contains no nontrivial $3$-term arithmetic progression, $b_1 = b_2 = b_3$, and the second equation forces $x_1 = x_2 = x_3$. Hence the coordinate restriction equals $I_{m |B|}$ over $\Z$ and therefore over every field $\F$.
+\end{proof}
+
+We can now prove our main universal upper bound for all Strong USPs.
+
+\begin{theorem}[Universal Characteristic-2 Strong-USP Capacity Bound]\label{thm:main_ceiling}
+Let $U \subseteq \{1, 2, 3\}^k$ be any Strong USP (tight or non-tight) of width $k \ge 1$ and size $s = |U|$. Then
+\begin{equation}\label{eq:main_ceiling}
+(s!)^{1 / (s k)} \le \left(\frac{3}{2}\right)^{4/3} = 1.7170713638\dots, \qquad |U| < e \cdot \left(\frac{3}{2}\right)^{\frac{4}{3} k}.
+\end{equation}
+In particular, the asymptotic Strong USP capacity satisfies $\CSUSP \le (3/2)^{4/3} = 1.7170713638\dots$.
+\end{theorem}
+
+\begin{proof}
+Set $G = \F_2^2$ ($d = 4$, $d - 1 = 3$) and work over $\F_2$. First, observe that the zero-sum tensor $T_{\F_2} = e_0^{\otimes 3} + e_0 e_1 e_1 + e_1 e_0 e_1 + e_1 e_1 e_0$ is isomorphic over $\F_2$ to the $W$-state tensor $W_3 := x_1 x_0 x_0 + x_0 x_1 x_0 + x_0 x_0 x_1$. Substituting the invertible basis change $e_0 = x_1$, $e_1 = x_0 + x_1$ into $T_{\F_2}$ yields
+\begin{align*}
+T_{\F_2} &= x_1^{\otimes 3} + x_1(x_0 + x_1)(x_0 + x_1) + (x_0 + x_1) x_1 (x_0 + x_1) + (x_0 + x_1)(x_0 + x_1) x_1 \\
+&= 4 x_1 x_1 x_1 + 2(x_1 x_1 x_0 + x_1 x_0 x_1 + x_0 x_1 x_1) + (x_1 x_0 x_0 + x_0 x_1 x_0 + x_0 x_0 x_1) \\
+&\equiv W_3 \pmod 2.
+\end{align*}
+Consequently, $T_{\F_2^2} \cong_{\F_2} T_{\F_2}^{\otimes 2} \cong_{\F_2} W_3^{\otimes 2}$, and for every integer $M \ge 1$, $T_{(\F_2^2)^M} \cong_{\F_2} W_3^{\otimes 2M}$.
+
+Next, bound $\sr_{\F_2}(W_3^{\otimes 2M})$. In the expansion of $W_3^{\otimes 2M}$, every nonzero basis triple $(\mathbf{a}, \mathbf{b}, \mathbf{c}) \in \{0, 1\}^{2M} \times \{0, 1\}^{2M} \times \{0, 1\}^{2M}$ satisfies $|\mathbf{a}|_1 + |\mathbf{b}|_1 + |\mathbf{c}|_1 = 2 M$, where $|\mathbf{a}|_1$ denotes Hamming weight. Therefore at least one of $|\mathbf{a}|_1, |\mathbf{b}|_1, |\mathbf{c}|_1$ is at most $2 M / 3$. Grouping terms by that index shows
+\[
+\sr_{\F_2}\!\left(W_3^{\otimes 2 M}\right) \le 3 \sum_{t = 0}^{\lfloor 2 M / 3 \rfloor} \binom{2 M}{t}.
+\]
+Applying the Chernoff inequality at $x = 1/2$ gives
+\[
+\sum_{t = 0}^{\lfloor 2 M / 3 \rfloor} \binom{2 M}{t} \le 2^{2 M / 3} \sum_{t = 0}^{2 M} \binom{2 M}{t} 2^{-t} = 2^{2 M / 3} \left(\frac{3}{2}\right)^{2 M} = \left(\frac{9}{2^{4/3}}\right)^M,
+\]
+so $\sr_{\F_2}(T_{(\F_2^2)^M}) \le 3 \cdot (9 / 2^{4/3})^M$.
+
+Now apply Lemma~\ref{lem:group_proj} with $G = \F_2^2$ and take the $N$-th tensor power for any integer $N \ge 1$. Setting $M := 3 s k N$ and $Q := 3^{s k N} \ge 3$, we obtain
+\[
+T_{(\F_2^2)^{3 s k N}} \ge_{\F_2} I_{(s!)^{3 N}} \boxtimes \MM_{\langle Q \rangle}.
+\]
+By Behrend's theorem~\cite{Behrend46}, there is an absolute constant $c > 0$ such that for $m = \lfloor Q / 3 \rfloor$ there exists a $3$-AP-free subset $B \subseteq \{0, \dots, m - 1\}$ with $|B| \ge m \exp(-c \sqrt{\ln(m + 1)})$, so $m |B| \ge Q^2 \exp(-c' \sqrt{N s k})$ for a constant $c' > 0$ depending only on $c$. Applying Lemma~\ref{lem:behrend} independently to each of the $(s!)^{3 N}$ diagonal blocks yields $T_{(\F_2^2)^{3 s k N}} \ge_{\F_2} I_{(s!)^{3 N} m |B|}$. By monotonicity of slice rank and Tao's Diagonal Lemma~\cite{Tao16},
+\[
+(s!)^{3 N} \cdot 3^{2 s k N} \exp\!\bigl(-c' \sqrt{N s k}\bigr) \le \sr_{\F_2}\!\left(T_{(\F_2^2)^{3 s k N}}\right) \le 3 \cdot \left(\frac{9}{2^{4/3}}\right)^{3 s k N}.
+\]
+Taking $(3 s k N)$-th roots and letting $N \to \infty$ gives
+\[
+(s!)^{1 / (s k)} \cdot 3^{2/3} \le \frac{9}{2^{4/3}},
+\]
+which simplifies immediately to $(s!)^{1 / (s k)} \le 3^{4/3} / 2^{4/3} = (3/2)^{4/3}$. Finally, the elementary Taylor bound $e^s = \sum_{n=0}^{\infty} s^n / n! > s^s / s!$ gives $s! > (s / e)^s$ for every $s \ge 1$, so $(s / e)^{1/k} < (s!)^{1/(sk)} \le (3/2)^{4/3}$ and therefore $s < e \cdot (3/2)^{4k/3}$. Taking $k$-th roots and $\limsup_{k \to \infty}$ yields $\CSUSP \le (3/2)^{4/3}$.
+\end{proof}
+
+\begin{corollary}[Unconditional CKSU Matrix Multiplication Barrier]\label{cor:cksu_barrier}
+Every matrix multiplication algorithm obtained from any Strong USP $U \subseteq \{1, 2, 3\}^k$ (tight or non-tight) via the CKSU wreath-product theorem~\eqref{eq:cksu_intro} satisfies
+\begin{equation}\label{eq:cksu_barrier}
+\wCKSU(U) \ge \min_{m \ge 3,\, m \in \Z} \frac{3 \log\!\bigl(m / (3/2)^{4/3}\bigr)}{\log(m - 1)} = 10 \log_3(2) - 4 = 2.3092975357\dots,
+\end{equation}
+attained uniquely at $m = 4$. Even relaxing $m$ to a real variable $m > 2$ gives $\wCKSU(U) \ge 2.306655\dots$ at $m \approx 4.327$.
+\end{corollary}
+
+\begin{proof}
+Let $C_0 := (3/2)^{4/3}$. For any finite Strong USP $U$ of width $k \ge 1$ and size $s = |U|$, Theorem~\ref{thm:main_ceiling} gives $C_{\mathrm{eff}}(U) = (s!)^{1/(sk)} \le C_0$, and for any sequence of Strong USPs we also have $\CSUSP \le C_0$. Hence in both the finite-$k$ bound~\eqref{eq:cksu_intro} and its asymptotic limit, $\wCKSU(U) \ge \min_{m \ge 3,\, m \in \Z} f(m)$ where $f(x) := 3(\ln x - \ln C_0) / \ln(x - 1)$. Differentiating on $x \ge 3$ gives
+\[
+f'(x) = \frac{3}{x (x - 1) (\ln(x - 1))^2} \, h(x), \qquad h(x) := (x - 1)\ln(x - 1) - x(\ln x - \ln C_0).
+\]
+Then $h'(x) = \ln\!\bigl(C_0 (x - 1) / x\bigr)$. For all $x \ge 3$, we have $C_0 (x - 1) / x \ge (3/2)^{4/3} \cdot (2/3) = (3/2)^{1/3} > 1$, so $h'(x) > 0$ strictly on $[3, \infty)$. Direct evaluation gives $h(4) = 3\ln 3 - 4\ln 4 + \frac{16}{3}\ln(3/2) \approx -0.0869 < 0$ and $h(5) \approx +0.2011 > 0$, so $h$ has a unique root $x^* \in (4, 5)$ (numerically $x^* \approx 4.327$ with $f(x^*) \approx 2.306655$). Thus $f$ is strictly decreasing on $[3, x^*]$ and strictly increasing on $[x^*, \infty)$, so its integer minimum over $m \ge 3$ is achieved among $\{4, 5\}$. Comparing
+\[
+f(4) = \frac{3\ln 4 - 4\ln(3/2)}{\ln 3} = \frac{10 \ln 2 - 4 \ln 3}{\ln 3} = 10\log_3(2) - 4 \approx 2.309298
+\]
+with $f(5) = (3\ln 5 - 4\ln(3/2)) / \ln 4 \approx 2.312967$ (and $f(3) = 4 - \log_2(3) \approx 2.415037$) proves that $m = 4$ is the unique integer minimizer.
+\end{proof}
+
+\begin{remark}[Finite-$k$ Comparison and Empirical Check of Permutation-Lifting]
+For any single finite Strong USP $U$ of size $s$ and width $k$, the exact inequality $(s!)^{1/(sk)} \le (3/2)^{4/3}$ is slightly sharper than $s < e \cdot (3/2)^{4k/3}$. Table~\ref{tab:smallk} compares both inequalities against the exact maximum sizes $s_{\max}(k)$ for $k = 1, \dots, 6$ determined in~\cite{CKSU05,AJX23}. In addition, direct verification on the minimal non-tight Strong USP $U_{4,\mathrm{nt}}$ of Section~\ref{sec:atlas} ($k = 4$, $s = 5$) confirms the contrast behind Step~1 of Lemma~\ref{lem:group_proj}: the Cartesian square $U_{4,\mathrm{nt}} \times U_{4,\mathrm{nt}}$ is \emph{not} a Strong USP (its support tensor admits a full off-diagonal matching of weight $25/25$), whereas its permutation-lift $U_{\mathrm{perm}}$ has $5! = 120$ rows of width $20$ and contains $0$ off-diagonal $1$s out of all $120^3 - 120 = 1{,}727{,}880$ non-constant triples.
+\end{remark}
+
+\begin{table}[htb]
+\centering
+\caption{Exact maximum Strong USP sizes $s_{\max}(k)$ ($k = 1, \dots, 6$, from~\cite{CKSU05,AJX23}) compared with Theorem~\ref{thm:main_ceiling} and the finite-$k$ CKSU exponent $\wCKSU(U)$ from~\eqref{eq:cksu_intro}.}
+\label{tab:smallk}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Width $k$ & Exact $s_{\max}(k)$ & $s_{\max}(k)^{1/k}$ & $C_{\mathrm{eff}} = (s!)^{1/(s k)}$ & Bound $e \cdot (3/2)^{4k/3}$ & Finite-$k$ $\wCKSU \le$ \\
+\midrule
+$1$ & $1$ & $1.000000$ & $1.000000$ & $4.6675$ & $3.0000$ \\
+$2$ & $2$ & $1.414214$ & $1.189207$ & $8.0144$ & $2.8749$ \\
+$3$ & $3$ & $1.442250$ & $1.220285$ & $13.7613$ & $2.8494$ \\
+$4$ & $5$ & $1.495349$ & $1.270454$ & $23.6291$ & $2.8063$ \\
+$5$ & $8$ & $1.515717$ & $1.303581$ & $40.5729$ & $2.7766$ \\
+$6$ & $14$ & $1.552463$ & $1.349718$ & $69.6666$ & $2.7334$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Unique Global Optimality of \texorpdfstring{$(\F_2^2, 2)$}{(F2 x F2, 2)} Across All Finite Abelian Groups}\label{sec:global_opt}
+
+Lemma~\ref{lem:group_proj} applies to any finite abelian group $G$ of order $d \ge 3$ and any field $\F$ of characteristic $p$ (either prime or zero). We now compute the exact Strong USP capacity bound produced by $(G, p)$ and prove that $(\F_2^2, 2)$ is the unique global minimum across all infinitely many pairs $(G, p)$.
+
+\subsection{Exact Asymptotic Slice Rank of Finite Abelian Group Algebras}
+
+For each integer $d \ge 2$, define the generating-function constant
+\begin{equation}\label{eq:gamma_def}
+\Gamma_d := \inf_{0 < x < 1} \frac{1 + x + \dots + x^{d - 1}}{x^{(d - 1)/3}} = \inf_{0 < x < 1} \frac{1 - x^d}{(1 - x) x^{(d - 1)/3}}.
+\end{equation}
+For $d = 2$, differentiating $(1 + x) x^{-1/3}$ gives the unique minimum at $x = 1/2$, so $\Gamma_2 = 3 / 2^{2/3}$.
+
+Let $G$ be a finite abelian group of order $|G| \ge 3$ and let $p$ be a prime (or $p = 0$ for characteristic $0$). Write $G = G_p \times H$, where $G_p = \prod_{j=1}^r \Z / p^{a_j} \Z$ is the Sylow $p$-subgroup of $G$ ($r = 0$ when $p = 0$ or $p \nmid |G|$) and $p \nmid |H|$. Over the algebraic closure $\overline{\F}_p$ (or $\C$ when $p = 0$), Maschke's theorem gives $\overline{\F}_p[H] \cong \overline{\F}_p^{|H|}$, while for each cyclic $p$-factor the map $g \mapsto 1 + u$ gives $\overline{\F}_p[\Z / p^a \Z] \cong \overline{\F}_p[u] / (u^{p^a})$ because $(1 + u)^{p^a} = 1 + u^{p^a}$ in characteristic $p$. Hence
+\begin{equation}\label{eq:abelian_decomp}
+T_G \cong_{\overline{\F}_p} I_{|H|} \boxtimes \bigotimes_{j=1}^r T_{\overline{\F}_p[u] / (u^{p^{a_j}})}.
+\end{equation}
+For each cyclic factor of size $d_j = p^{a_j}$, writing the multiplication of $\overline{\F}_p[u] / (u^{d_j})$ in the monomial basis $\{1, u, \dots, u^{d_j - 1}\}$ on the first two modes and the reversed dual basis $\{u^{d_j - 1}, \dots, 1\}$ on the third mode yields the tight monomial tensor
+\[
+T_{\overline{\F}_p[u] / (u^{d_j})} \cong_{\overline{\F}_p} \sum_{\substack{i, j', k' \in \{0, \dots, d_j - 1\} \\ i + j' + k' = d_j - 1}} e_i \otimes e_{j'} \otimes e_{k'}.
+\]
+
+\begin{proposition}[Abelian Group-Algebra Slice Rank and Capacity Ceiling]\label{prop:abelian_sr}
+For every finite abelian group $G = \bigl(\prod_{j=1}^r \Z / p^{a_j}\Z\bigr) \times H$ with $p \nmid |H|$ ($|G| \ge 3$) and every $M \ge 1$,
+\begin{equation}\label{eq:abelian_sr_ub}
+\sr_{\overline{\F}_p}\!\left(T_G^{\otimes M}\right) \le 3 \left(|H| \prod_{j=1}^r \Gamma_{p^{a_j}}\right)^M, \qquad \asr_{\overline{\F}_p}(T_G) = |H| \prod_{j=1}^r \Gamma_{p^{a_j}}.
+\end{equation}
+Consequently, applying Lemma~\ref{lem:group_proj} and Lemma~\ref{lem:behrend} with $(G, p)$ yields the exact Strong USP capacity bound
+\begin{equation}\label{eq:B_gp_def}
+\CSUSP \le B(G, p) := \frac{\asr_{\overline{\F}_p}(T_G)}{(|G| - 1)^{2/3}} = \frac{|H| \prod_{j=1}^r \Gamma_{p^{a_j}}}{(|G| - 1)^{2/3}}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We establish the upper bound in~\eqref{eq:abelian_sr_ub} directly without assuming submultiplicativity of slice rank. Set $d_j := p^{a_j}$ and $S := \bigotimes_{j=1}^r T_{\overline{\F}_p[u]/(u^{d_j})}^{\otimes M}$. Since $T_G^{\otimes M} \cong_{\overline{\F}_p} I_{|H|^M} \boxtimes S$ is a direct sum of $|H|^M$ copies of $S$, subadditivity of slice rank under direct sum gives $\sr_{\overline{\F}_p}(T_G^{\otimes M}) \le |H|^M \sr_{\overline{\F}_p}(S)$.
+
+Index each mode of $S$ by tuples $\mathbf{i} = (\mathbf{i}^{(1)}, \dots, \mathbf{i}^{(r)})$ with $\mathbf{i}^{(j)} \in \{0, \dots, d_j - 1\}^M$. Fix any vector $\mathbf{x} = (x_1, \dots, x_r) \in (0, 1)^r$ and define the nonnegative log-weight
+\[
+w_{\mathbf{x}}(\mathbf{i}) := \sum_{j=1}^r \left(\ln \frac{1}{x_j}\right) \sum_{t=1}^M i_t^{(j)}.
+\]
+Every nonzero triple $(\mathbf{i}, \mathbf{j}, \mathbf{k})$ in the support of $S$ satisfies $i_t^{(j)} + j_t^{(j)} + k_t^{(j)} = d_j - 1$ for all $j \in [r]$ and $t \in [M]$, so
+\[
+w_{\mathbf{x}}(\mathbf{i}) + w_{\mathbf{x}}(\mathbf{j}) + w_{\mathbf{x}}(\mathbf{k}) = M \sum_{j=1}^r (d_j - 1) \ln \frac{1}{x_j} =: 3 \tau(\mathbf{x}).
+\]
+At least one of $w_{\mathbf{x}}(\mathbf{i}), w_{\mathbf{x}}(\mathbf{j}), w_{\mathbf{x}}(\mathbf{k})$ is therefore at most $\tau(\mathbf{x})$, giving $\sr_{\overline{\F}_p}(S) \le 3 \, |\{\mathbf{i} : w_{\mathbf{x}}(\mathbf{i}) \le \tau(\mathbf{x})\}|$. Applying Markov's inequality to $e^{\tau(\mathbf{x}) - w_{\mathbf{x}}(\mathbf{i})}$ yields
+\[
+|\{\mathbf{i} : w_{\mathbf{x}}(\mathbf{i}) \le \tau(\mathbf{x})\}| \le e^{\tau(\mathbf{x})} \sum_{\mathbf{i}} e^{-w_{\mathbf{x}}(\mathbf{i})} = \prod_{j=1}^r \left(\frac{1 + x_j + \dots + x_j^{d_j - 1}}{x_j^{(d_j - 1)/3}}\right)^M.
+\]
+Taking the infimum over $(x_1, \dots, x_r) \in (0, 1)^r$ proves the first inequality in~\eqref{eq:abelian_sr_ub}. The matching lower bound $\asr_{\overline{\F}_p}(T_G) \ge |H| \prod_{j=1}^r \Gamma_{p^{a_j}}$ holds because the support of the decomposed tensor~\eqref{eq:abelian_decomp} is tight, so by Strassen's theorem on tight tensors~\cite[Theorem~5.1]{Strassen91} (and~\cite{KSS18,CVZ23}) its asymptotic subrank and asymptotic slice rank coincide and equal the maximum marginal entropy over probability distributions on the support, which factorizes across the Kronecker factors to $|H| \prod_{j=1}^r \Gamma_{d_j}$. Repeating the final two lines of Theorem~\ref{thm:main_ceiling} with $q = (|G| - 1)^{sk}$ yields~\eqref{eq:B_gp_def}.
+\end{proof}
+
+\subsection{Analytic Tail Bounds and Global Uniqueness Proof}
+
+We now prove the elementary analytic inequalities governing $\Gamma_d$ for all integers $d \ge 2$.
+
+\begin{lemma}[Analytic Lower Bounds on $\Gamma_d$]\label{lem:gamma_tail}
+Define the continuous limit constant
+\begin{equation}\label{eq:c_inf}
+c_\infty := \inf_{u > 0} \frac{e^{u/3}(1 - e^{-u})}{u} = 0.8414343723\dots
+\end{equation}
+(attained uniquely at $u^* = 2.149124987\dots$). Then for every integer $d \ge 2$,
+\begin{equation}\label{eq:gamma_linear}
+\frac{\Gamma_d}{d} > c_\infty.
+\end{equation}
+Consequently, for every integer $d \ge 3$,
+\begin{equation}\label{eq:gamma_two_thirds}
+\frac{\Gamma_d}{d^{2/3}} > c_\infty \, d^{1/3} \ge c_\infty \cdot 3^{1/3} = 1.213558\dots > \frac{3}{2^{4/3}} = \frac{\Gamma_2}{2^{2/3}} = 1.190550\dots
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each integer $d \ge 2$, substitute $x = e^{-t}$ ($t \in (0, \infty)$) into $f_d(x) := (1 + x + \dots + x^{d-1}) x^{-(d-1)/3}$. Then
+\[
+\ln f_d(e^{-t}) = \frac{d - 1}{3} t + \ln\!\left(\sum_{j=0}^{d-1} e^{-j t}\right)
+\]
+is strictly convex on $(0, \infty)$ because its second derivative equals the positive variance of the distribution $p_j \propto e^{-j t}$ on $\{0, \dots, d - 1\}$. Its right-derivative at $t = 0^+$ is $(d - 1)/3 - (d - 1)/2 = -(d - 1)/6 < 0$, and $\ln f_d(e^{-t}) \to +\infty$ as $t \to +\infty$. Hence $f_d$ attains its unique global minimum on $(0, 1)$ at the unique point $x_d^* \in (0, 1)$ satisfying
+\[
+\mu_d(x_d^*) := \frac{\sum_{j=0}^{d-1} j (x_d^*)^j}{\sum_{j=0}^{d-1} (x_d^*)^j} = \frac{d - 1}{3}.
+\]
+The mean $\mu_d(x)$ of the truncated geometric distribution is strictly increasing in $x \in (0, 1)$ because $x \mu_d'(x)$ equals its positive variance. Evaluating at $x = 1/2$ gives $\mu_2(1/2) = 1/3$, $\mu_3(1/2) = 4/7 < 2/3$, and for all $d \ge 4$,
+\[
+\mu_d(1/2) < \lim_{n \to \infty} \mu_n(1/2) = \frac{\sum_{j=0}^\infty j 2^{-j}}{\sum_{j=0}^\infty 2^{-j}} = 1 \le \frac{d - 1}{3}.
+\]
+Therefore $x_d^* \ge 1/2$ for every $d \ge 2$, which implies $t_d^* := -\ln x_d^* \in (0, \ln 2] \subset (0, 1]$.
+
+Now write $u_d := d \, t_d^* > 0$, so $x_d^* = e^{-u_d / d}$. Algebraic rearrangement gives
+\[
+\frac{\Gamma_d}{d} = \frac{1 - e^{-u_d}}{d (1 - e^{-u_d/d}) e^{-u_d (d - 1)/(3 d)}} = \frac{e^{u_d/3}(1 - e^{-u_d})}{u_d} \cdot \psi(t_d^*), \qquad \psi(t) := \frac{t e^{-t/3}}{1 - e^{-t}}.
+\]
+We claim that $\psi(t) > 1$ for all $t \in (0, 1]$. Equivalently, we check $g(t) := t - e^{t/3} + e^{-2t/3} > 0$ on $(0, 1]$. Expanding in power series yields
+\[
+g(t) = \sum_{n=2}^{\infty} \frac{(-2)^n - 1}{3^n n!} \, t^n = \sum_{m=1}^{\infty} \left(\frac{2^{2m} - 1}{3^{2m} (2m)!} \, t^{2m} - \frac{2^{2m+1} + 1}{3^{2m+1} (2m + 1)!} \, t^{2m+1}\right).
+\]
+For every $m \ge 1$ and every $t \in (0, 1]$, the ratio of the negative $(2m + 1)$-th term to the preceding positive $2m$-th term is
+\[
+\frac{(2^{2m+1} + 1) t}{3 (2m + 1)(2^{2m} - 1)} \le \begin{cases} t / 3 \le 1/3 < 1 & (m = 1), \\ \dfrac{33}{15 \cdot 15} t < 1/6 < 1 & (m \ge 2), \end{cases}
+\]
+because $(2^{2m+1} + 1)/(2^{2m} - 1) = 2 + 3/(2^{2m} - 1) \le 33/15$ for $m \ge 2$. Every bracketed pair is therefore strictly positive on $(0, 1]$, proving $\psi(t) > 1$ on $(0, 1]$. Evaluating at $t = t_d^* \in (0, \ln 2]$ yields $\Gamma_d / d > e^{u_d/3}(1 - e^{-u_d}) / u_d \ge c_\infty$, proving~\eqref{eq:gamma_linear}. Multiplying~\eqref{eq:gamma_linear} by $d^{1/3}$ immediately produces~\eqref{eq:gamma_two_thirds}.
+\end{proof}
+
+\begin{theorem}[Global Optimality of $(\F_2^2, 2)$ Over All Finite Abelian Groups]\label{thm:global_opt}
+Across all finite abelian groups $G$ of order $|G| \ge 3$ and all field characteristics $p$ (prime or zero), the group-algebra Strong USP capacity bound $B(G, p)$ in~\eqref{eq:B_gp_def} attains its unique global minimum at $(G, p) = (\F_2^2, 2)$, where $B(\F_2^2, 2) = (3/2)^{4/3} = 1.7170713638\dots$.
+\end{theorem}
+
+\begin{proof}
+Write $G = \bigl(\prod_{j=1}^r \Z / d_j \Z\bigr) \times H$ with $d_j = p^{a_j} \ge 2$, $d_1 \le \dots \le d_r$, and $p \nmid |H|$ (taking $r = 0$ if $p = 0$ or $p \nmid |G|$). Let $C_0 := (3/2)^{4/3} = 1.71707136\dots$ and $\eta := \Gamma_2 / 2^{2/3} = 3 / 2^{4/3} = 1.19055079\dots$. Since $(|G| - 1)^{2/3} < |G|^{2/3} = |H|^{2/3} \prod_{j=1}^r d_j^{2/3}$, we have the strict bound
+\begin{equation}\label{eq:B_factor_lb}
+B(G, p) > |H|^{1/3} \prod_{j=1}^r \frac{\Gamma_{d_j}}{d_j^{2/3}}.
+\end{equation}
+By Lemma~\ref{lem:gamma_tail}, every factor satisfies $\Gamma_{d_j} / d_j^{2/3} \ge \eta$, with strict bound $> c_\infty d_j^{1/3}$ for all $d_j \ge 2$. We exhaust all values of $r$:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Case $r = 0$ ($p = 0$ or $p \nmid |G|$).} Here $B(G, p) = |G| / (|G| - 1)^{2/3}$. The function $x \mapsto x / (x - 1)^{2/3}$ is strictly increasing for $x \ge 3$ (its derivative is $(x - 3) / (3 (x - 1)^{5/3}) \ge 0$), so $B(G, p) \ge 3 / 2^{2/3} = 1.889882 > C_0$.
+
+\item \emph{Case $r = 1$ (cyclic Sylow $p$-subgroup).} By~\eqref{eq:gamma_linear}, $B(G, p) = |H| \Gamma_{d_1} / (|G| - 1)^{2/3} > c_\infty |G|^{1/3}$. For all $|G| \ge 9$, this exceeds $c_\infty \cdot 9^{1/3} = 1.750254 > C_0$. The remaining finite list with $3 \le |G| \le 8$ and $r = 1$ consists of $(\Z/3, 3) \mapsto 1.735607$, $(\Z/4, 2) \mapsto 1.735852$, $(\Z/5, 5) \mapsto 1.770578$, $(\Z/6, 3) \mapsto 1.884465$, $(\Z/6, 2) \mapsto 1.939051$, $(\Z/7, 7) \mapsto 1.864428$, and $(\Z/8, 2) \mapsto 1.913356$, all strictly greater than $C_0$.
+
+\item \emph{Case $r \ge 4$.} By~\eqref{eq:B_factor_lb}, $B(G, p) > \eta^4 = 81 / 2^{16/3} = 2.009127 > C_0$.
+
+\item \emph{Case $r = 3$.} If $(d_1, d_2, d_3, |H|) = (2, 2, 2, 1)$, then $(G, p) = (\F_2^3, 2)$ gives $B(\F_2^3, 2) = \Gamma_2^3 / 7^{2/3} = (27/4) / 7^{2/3} = 1.844612 > C_0$. Otherwise either $|H| \ge 2$, yielding $B > 2^{1/3} \eta^3 = 2.126065 > C_0$, or $d_3 \ge 3$, yielding $B > \eta^2 \cdot (c_\infty 3^{1/3}) = 1.720111 > C_0$.
+
+\item \emph{Case $r = 2$.} Here $G_p = \Z / d_1 \Z \times \Z / d_2 \Z$ with $2 \le d_1 \le d_2$.
+  \begin{enumerate}[label=(\alph*),leftmargin=1.5em,itemsep=1pt]
+  \item If $p = 2$ and $(d_1, d_2) = (2, 2)$: for $|H| = 1$, $(G, p) = (\F_2^2, 2)$ achieves $B(\F_2^2, 2) = \Gamma_2^2 / 3^{2/3} = C_0$. Since $2 \nmid |H|$, any other group in this subcase has $|H| \ge 3$, giving $B > 3^{1/3} \eta^2 = 2.044260 > C_0$.
+  \item If $p = 2$ and $d_2 \ge 4$: if $d_2 \ge 8$, then $B > \eta \cdot (c_\infty 8^{1/3}) = 2.003540 > C_0$. If $d_1 = d_2 = 4$, then $B > (c_\infty 4^{1/3})^2 = 1.784136 > C_0$. If $(d_1, d_2) = (2, 4)$ and $|H| \ge 3$, then $B > 3^{1/3} \eta (c_\infty 4^{1/3}) = 2.293469 > C_0$. The remaining case $(d_1, d_2, |H|) = (2, 4, 1)$ gives $B(\Z/2 \times \Z/4, 2) = \Gamma_2 \Gamma_4 / 7^{2/3} = 1.864788 > C_0$.
+  \item If $p \ge 3$ (so $d_2 \ge d_1 \ge 3$): if $p \ge 5$, then $B > (c_\infty 5^{1/3})^2 = 2.070237 > C_0$. If $p = 3$ and $d_2 \ge 9$, then $B > (c_\infty 3^{1/3})(c_\infty 9^{1/3}) = 3 c_\infty^2 = 2.124035 > C_0$. If $(d_1, d_2) = (3, 3)$ and $|H| \ge 2$, then $B > 2^{1/3} (c_\infty 3^{1/3})^2 = 1.855521 > C_0$. Finally, $(d_1, d_2, |H|) = (3, 3, 1)$ gives $B(\F_3^2, 3) = \Gamma_3^2 / 8^{2/3} = 1.897650 > C_0$.
+  \end{enumerate}
+\end{itemize}
+Every pair $(G, p) \ne (\F_2^2, 2)$ satisfies $B(G, p) > C_0$.
+\end{proof}
+
+Table~\ref{tab:abelian_scan} reports the top eight pairs from an exhaustive numerical evaluation of all $180$ finite abelian pairs $(G, p)$ with $3 \le |G| \le 64$ and $p \mid |G|$, confirming Theorem~\ref{thm:global_opt}.
+
+\begin{table}[htb]
+\centering
+\caption{Top finite abelian pairs $(G, p)$ from the exhaustive scan of all $180$ pairs with $3 \le |G| \le 64$, alongside the Jennings filtration bound for the non-abelian $2$-groups $D_4$ and $Q_8$.}
+\label{tab:abelian_scan}
+\small
+\begin{tabular}{@{}clccccc@{}}
+\toprule
+Rank & Group $G$ & Char $p$ & $|G|$ & $\asr_{\overline{\F}_p}(T_G)$ & Ceiling $B(G, p)$ & $\wCKSU \ge$ (opt $m$) \\
+\midrule
+\textbf{1} & $\mathbf{\Z/2 \times \Z/2 = \F_2^2}$ & $\mathbf{2}$ & $\mathbf{4}$ & $\mathbf{3.571652}$ ($9 / 2^{4/3}$) & $\mathbf{1.7170713638}$ & $\mathbf{2.309298}$ ($m=4$) \\
+2 & $\Z/3 = \F_3$ & $3$ & $3$ & $2.755105$ ($\Gamma_3$) & $1.7356071483$ & $2.279977$ ($m=4$) \\
+3 & $\Z/4$ & $2$ & $4$ & $3.610719$ ($\Gamma_4$) & $1.7358524562$ & $2.279591$ ($m=4$) \\
+4 & $\Z/5 = \F_5$ & $5$ & $5$ & $4.461578$ ($\Gamma_5$) & $1.7705783097$ & $2.225503$ ($m=4$) \\
+5 & $\Z/2 \times \Z/2 \times \Z/2$ & $2$ & $8$ & $6.750000$ ($27 / 4$) & $1.8446122120$ & $2.104935$ ($m=3$) \\
+6 & $\Z/7 = \F_7$ & $7$ & $7$ & $6.156205$ ($\Gamma_7$) & $1.8644277718$ & $2.058689$ ($m=3$) \\
+7 & $\Z/4 \times \Z/2$ & $2$ & $8$ & $6.823831$ ($\Gamma_4 \Gamma_2$) & $1.8647883287$ & $2.057852$ ($m=3$) \\
+8 & $\Z/2 \times \Z/3$ & $3$ & $6$ & $5.510209$ ($2 \Gamma_3$) & $1.8844650475$ & $2.012422$ ($m=3$) \\
+\midrule
+(non-ab.) & $D_4, Q_8$ (Jennings) & $2$ & $8$ & $\le 6.871884$ & $\le 1.87792026$ & $\ge 2.0275$ ($m=3$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Non-Abelian $2$-Groups $D_4$ and $Q_8$]
+Lemma~\ref{lem:group_proj} holds for non-abelian groups as well. For $G \in \{D_4, Q_8\}$ ($|G| = 8$) over $\F_2$, the augmentation ideal $I \subset \F_2[G]$ has Jennings dimension series $D_1 = G$, $D_2 = Z(G) \cong \Z/2\Z$, $D_3 = \{1\}$, so by Jennings's theorem~\cite{Jennings41} the Hilbert series of the associated graded algebra $\mathrm{gr}_I(\F_2[G])$ is $P_G(x) = (1 + x)^2 (1 + x^2) = 1 + 2x + 2x^2 + 2x^3 + x^4$ with top degree $4$. Because $I^a I^b \subseteq I^{a+b}$ and $P_G$ is palindromic, filtration-compatible bases give $w(a) + w(b) + \tilde{w}(c) \le 4$ on every nonzero entry of $T_G$, and the same Chernoff argument bounds $\asr_{\F_2}(T_G) \le \inf_{0 < x < 1} (1 + x)^2 (1 + x^2) / x^{4/3} = 6.871884\dots$. Dividing by $7^{2/3}$ yields $B \le 1.877920\dots$, far weaker than $(\F_2^2, 2)$.
+\end{remark}
+
+\section{Structural Anatomy of Non-Tight Strong USPs and Block-Tensor Obstructions}\label{sec:nontight}
+
+A natural question raised by Theorem~\ref{thm:main_ceiling} is whether permutation-lifting $U \mapsto U_{\mathrm{perm}}$ is actually necessary. If $U \subseteq \{1, 2, 3\}^k$ is a \emph{tight} Strong USP, one can bypass $U_{\mathrm{perm}}$ entirely: projecting $U \times \sigma(U) \times \sigma^2(U)$ directly into $T_{(\F_2^2)^{3k}}$ produces a block tensor $\mathcal{B}(U)$ whose block support is $M(U)^{\otimes 3}$ and whose diagonal blocks are $\MM_{\langle 3^k \rangle}$. Tightness gives a diagonal torus degeneration $\mathcal{B}(U) \unrhd I_{s^3} \boxtimes \MM_{\langle 3^k \rangle}$, and Strassen's degeneration-to-restriction lemma~\cite{Strassen87} then recovers $(3/2)^{4/3}$ directly.
+
+For a \emph{non-tight} Strong USP, diagonal torus degeneration fails. Could one instead lower-bound $\sr_{\F_2}(\mathcal{B}(U))$ directly on the non-tight block tensor $\mathcal{B}(U)$ without permutation-lifting? In this section we give a complete structural answer:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item At the support level $M(U)$, full slice rank $\sr_{\F}(M(U)) = |U|$ \emph{does} hold unconditionally for every Strong USP (tight or non-tight) over all fields of characteristic $2$ and characteristic $0$ (Theorem~\ref{thm:char2_hdet} and Corollary~\ref{cor:char0_lift}).
+\item At the block-tensor level, however, direct slice-rank supermultiplicativity \emph{fails completely} over every field (Theorem~\ref{thm:block_refutation}), and non-diagonal border degeneration to $I_s$ already fails on the minimal $3 \times 3 \times 3$ non-tight support $\Mnt$ (Theorem~\ref{thm:border_collapse}).
+\end{enumerate}
+
+\subsection{Characteristic-2 Hyperdeterminant Slice-Rank Criterion}\label{sec:char2_hdet}
+
+For any $3$-tensor $M \in \F^{s \times s \times s}$, define its \emph{combinatorial hyperdeterminant} (the unsigned, characteristic-$2$ form of Cayley's first hyperdeterminant~\cite{GKZ94}) by
+\[
+\Hdet_1(M) := \sum_{\sigma, \tau \in S_s} \prod_{a=1}^s M_{a, \sigma(a), \tau(a)} \in \F.
+\]
+
+\begin{theorem}[Characteristic-2 Hyperdeterminant Slice-Rank Criterion]\label{thm:char2_hdet}
+Let $\F$ be any field of characteristic $2$, and let $M \in \F^{s \times s \times s}$ satisfy $\Hdet_1(M) \ne 0$ in $\F$. Then $\sr_{\F}(M) = s$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $\sr_{\F}(M) = R < s$, and write $M = \sum_{\ell=1}^R L_\ell$, where each $L_\ell$ is a slice in mode $1$, $2$, or $3$. Expanding $\Hdet_1(M)$ by multilinearity across the $s$ rows $a \in [s]$ gives
+\[
+\Hdet_1(M) = \sum_{f : [s] \to [R]} S(f), \qquad S(f) := \sum_{\sigma, \tau \in S_s} \prod_{a=1}^s (L_{f(a)})_{a, \sigma(a), \tau(a)}.
+\]
+Fix any choice function $f : [s] \to [R]$. Because $R < s$, the pigeonhole principle yields a lexicographically first pair $a_1 < a_2$ in $[s]$ with $f(a_1) = f(a_2) =: \ell$. Let $\pi = (a_1\,a_2) \in S_s$ be the transposition swapping $a_1$ and $a_2$. We define a fixed-point-free involution $\Phi$ on $S_s \times S_s$ according to the mode of $L_\ell$:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item If $L_\ell$ is a mode-$2$ slice, $(L_\ell)_{a, b, c} = v_b A_{a, c}$, set $\Phi(\sigma, \tau) := (\sigma \circ \pi, \tau)$. For $a \notin \{a_1, a_2\}$ the $a$-th factor is unchanged, while the product of factors $a_1$ and $a_2$ becomes $v_{\sigma(a_2)} A_{a_1, \tau(a_1)} v_{\sigma(a_1)} A_{a_2, \tau(a_2)}$, identical to its value at $(\sigma, \tau)$.
+\item If $L_\ell$ is a mode-$3$ slice, $(L_\ell)_{a, b, c} = w_c C_{a, b}$, set $\Phi(\sigma, \tau) := (\sigma, \tau \circ \pi)$. Again every orbit $\{(\sigma, \tau), \Phi(\sigma, \tau)\}$ has two equal summands.
+\item If $L_\ell$ is a mode-$1$ slice, $(L_\ell)_{a, b, c} = u_a B_{b, c}$, set the \emph{simultaneous} involution $\Phi(\sigma, \tau) := (\sigma \circ \pi, \tau \circ \pi)$. Then the product of factors $a_1$ and $a_2$ is $u_{a_1} B_{\sigma(a_2), \tau(a_2)} u_{a_2} B_{\sigma(a_1), \tau(a_1)}$, again identical to its value at $(\sigma, \tau)$.
+\end{itemize}
+In all three cases, $\Phi$ partitions $S_s \times S_s$ into pairs of identical summands. Since $\mathrm{char}(\F) = 2$, every pair cancels to $x + x = 0$, so $S(f) = 0$ for every $f$. Hence $\Hdet_1(M) = 0$, contradiction.
+\end{proof}
+
+\begin{corollary}[Universal Full Slice Rank of Strong USP Support Tensors in Characteristics $2$ and $0$]\label{cor:char0_lift}
+Let $M \in \Z^{s \times s \times s}$ be any integer tensor with $\Hdet_1(M) \equiv 1 \pmod 2$. Then $\sr_{\F}(M \bmod 2) = s$ for every field $\F$ of characteristic $2$, and $\sr_{\mathbb{K}}(M) = s$ for every field $\mathbb{K}$ of characteristic $0$. In particular, for every Strong USP $U \subseteq \{1, 2, 3\}^k$ (tight or non-tight), its support tensor satisfies $\sr_{\F}(M(U)) = |U|$ over every field $\F$ of characteristic $2$ or characteristic $0$.
+\end{corollary}
+
+\begin{proof}
+The characteristic-$2$ statement is immediate from Theorem~\ref{thm:char2_hdet}. Now let $\mathbb{K}$ have characteristic $0$. By monotonicity under field extensions, it suffices to prove $\sr_{\overline{\Q}}(M) = s$ (if $\sr_{\mathbb{K}}(M) = r < s$, the polynomial system encoding subspaces $H_1, H_2, H_3$ with $\sum \codim(H_i) = r$ and $M|_{H_1 \times H_2 \times H_3} = 0$ has a solution over $\mathbb{K}$, hence by Hilbert's Nullstellensatz a solution defined over a finite number field $K / \Q$). Let $\mathcal{O}_K$ be the ring of integers of $K$, choose a prime ideal $\mathfrak{p} \subset \mathcal{O}_K$ dividing $2 \mathcal{O}_K$, and localize at $\mathfrak{p}$ to obtain the discrete valuation ring $R := \mathcal{O}_{K, \mathfrak{p}}$ with residue field $\F := R / \mathfrak{p} R$ of characteristic $2$.
+
+For each $i \in \{1, 2, 3\}$, set $L_i := H_i \cap R^s$. Since $R^s / L_i$ injects into $K^s / H_i$, it is finitely generated and torsion-free over the principal ideal domain $R$, hence free of rank $r_i := \codim_K(H_i)$. Thus $L_i$ is a direct summand of $R^s$ of rank $s - r_i$, and its reduction $\overline{L}_i := (L_i + \mathfrak{p} R^s) / \mathfrak{p} R^s \subseteq \F^s$ has dimension $s - r_i$ (codimension $r_i$). Since $M \in \Z^{s \times s \times s}$ vanishes on $L_1 \times L_2 \times L_3$, its reduction $M \bmod 2$ vanishes on $\overline{L}_1 \times \overline{L}_2 \times \overline{L}_3$, giving $\sr_{\F}(M \bmod 2) \le r_1 + r_2 + r_3 = r < s$, contradicting Theorem~\ref{thm:char2_hdet}. For any Strong USP $U$, $M(U)$ has the unique transversal $(\mathrm{id}, \mathrm{id})$, so $\Hdet_1(M(U)) = 1 \equiv 1 \pmod 2$.
+\end{proof}
+
+\begin{proposition}[Sharpness Between Characteristic $2$ and Odd Characteristics]\label{prop:char2_sharp}
+The signed first hyperdeterminant $\Hdet_1^{\pm}(M) := \sum_{\sigma, \tau \in S_s} \mathrm{sgn}(\sigma) \mathrm{sgn}(\tau) \prod_{a=1}^s M_{a, \sigma(a), \tau(a)}$ vanishes on all slice-rank-$(s - 1)$ tensors for $s = 3$ over every field, whereas for $s \ge 4$ it fails to obstruct slice rank $s - 1$ whenever $\mathrm{char}(\F) \ne 2$.
+\end{proposition}
+
+\begin{proof}
+Under the mode-$2$ and mode-$3$ involutions $(\sigma \circ \pi, \tau)$ and $(\sigma, \tau \circ \pi)$, the sign $\mathrm{sgn}(\sigma)\mathrm{sgn}(\tau)$ flips, so mode-$2$ and mode-$3$ collisions cancel in every characteristic. Under the simultaneous mode-$1$ involution $(\sigma \circ \pi, \tau \circ \pi)$, however, $\mathrm{sgn}(\sigma \circ \pi)\mathrm{sgn}(\tau \circ \pi) = +\mathrm{sgn}(\sigma)\mathrm{sgn}(\tau)$, so pairs add to $2 x$ instead of canceling. For $s = 3$, any decomposition with $r_1 + r_2 + r_3 \le 2$ has $r_i = 0$ for some mode $i \in \{1, 2, 3\}$, so permuting that mode to mode $1$ eliminates mode-$1$ slices altogether and forces $\Hdet_i^{\pm}(M) = 0$ in every characteristic. For $s = 4$ and split $(r_1, r_2, r_3) = (1, 1, 1)$, partitions with $(|f^{-1}(1)|, |f^{-1}(2)|, |f^{-1}(3)|) = (2, 1, 1)$ carry a factor of $2! = 2$, which vanishes only in characteristic $2$. Direct sampling of $30$ random $4 \times 4 \times 4$ tensors of slice rank $3$ yields $\Hdet_1^{\pm} \ne 0$ in $0/30$ trials over $\F_2$ versus $14/30$ trials over $\F_3$.
+\end{proof}
+
+\subsection{Minimal Non-Tight Support and Refutation of Block-Tensor Supermultiplicativity}\label{sec:block_refutation}
+
+Define the symmetric $3 \times 3 \times 3$ tensor $\Mnt \in \{0, 1\}^{3 \times 3 \times 3}$ (indices $\{0, 1, 2\}$) by
+\begin{equation}\label{eq:mnt3_def}
+\supp(\Mnt) := \{(0,0,0), (1,1,1), (2,2,2)\} \cup \{(0,0,1), (0,1,0), (1,0,0), (1,2,2), (2,1,2), (2,2,1)\}.
+\end{equation}
+We verify in five lines that $\Mnt$ is a unique-transversal non-tight tensor. In any transversal $(\sigma, \tau)$ of $\Mnt$, row $a = 2$ only allows $(\sigma(2), \tau(2)) \in \{(2,2), (1,2), (2,1)\}$ and row $a = 0$ forces $\sigma(0), \tau(0) \in \{0, 1\}$. If $(\sigma(2), \tau(2)) = (2, 1)$, then $\tau(0) = 0$ is forced, leaving $\tau(1) = 2$ and $\sigma(1) \in \{0, 1\}$, neither of which is supported in row $a = 1$ (whose triples with $c = 2$ are only $(1, 2, 2)$). By symmetry $(\sigma(2), \tau(2)) = (1, 2)$ also fails, forcing $(\sigma(2), \tau(2)) = (2, 2)$, and then $(1, 0, 0)$ leaves $(0, 1, 1) \notin \supp(\Mnt)$, forcing $\sigma = \tau = \mathrm{id}$. Assigning weight $1/2$ to each of the six off-diagonal triples gives exact marginals $(1, 1, 1)$ on all three modes, proving $\Mnt$ is non-tight by Farkas duality. Direct enumeration shows that $\Mnt^{\otimes 2} \in \{0, 1\}^{9 \times 9 \times 9}$ has exactly $569 \equiv 1 \pmod 2$ transversals, so Corollary~\ref{cor:char0_lift} certifies $\sr_{\F}(\Mnt^{\otimes 2}) = 9$ over all fields of characteristic $2$ and characteristic $0$.
+
+Consider now inflating the diagonal entries of $\Mnt$ into matrix multiplication blocks $\MM_{\langle q \rangle}$ while placing arbitrary off-diagonal blocks strictly inside $\supp(\Mnt)$. At small $(q, R)$, twisting each diagonal block by a random automorphism $g_u \in \Aut(\MM_{\langle q \rangle}) \supseteq \mathrm{PGL}_q^3$ before applying a restriction $\MM_{\langle q \rangle} \to I_R$ looks deceptively promising over $\F_{2^8}$: for $q = 2, R = 2$, random $\Aut(\MM_{\langle 2 \rangle})$-twists produce nonzero $\Hdet_1$ in $10/10$ trials on $\Mnt \boxtimes \MM_{\langle 2 \rangle}$, rescue an adversarial off-diagonal block tensor $O_{\mathrm{adv}}$ (whose untwisted $\Hdet_1$ vanishes) in $10/10$ trials, and yield nonzero $\Hdet_1$ in $5/5$ trials on the actual $10 \times 10 \times 10$ restricted block tensor $\mathcal{B}(U_{4,\mathrm{nt}}) \subset T_{(\F_2^2)^4}$ (verified in Section~4.1 of \texttt{verify\_strong\_usp\_bounds.py}).
+
+Despite this small-$R$ signal, general block-tensor slice-rank supermultiplicativity and universal hyperdeterminant nonvanishing under $\Aut(\MM_{\langle q \rangle})$-twists are both \emph{false}.
+
+\begin{theorem}[Exact Block-Tensor Slice-Rank Collapse Over Every Field]\label{thm:block_refutation}
+There exist explicit integer block tensors supported strictly inside $\Mnt$ whose slice rank collapses strictly below $3$ times the diagonal block slice rank over every field $\F$:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Identity-block counterexample $T_6 \in \{0, \pm 1\}^{6 \times 6 \times 6}$.} Index the basis by $(u, r) \in \{0, 1, 2\} \times \{0, 1\}$. Set every diagonal block $(u, u, u)$ to $I_2$, set the three nonzero off-diagonal blocks inside $\supp(\Mnt)$ to
+\[
+O_{2, 1, 2} = e_0 \otimes e_0 \otimes e_0, \qquad O_{2, 2, 1} = e_1 \otimes e_0 \otimes e_0, \qquad O_{1, 2, 2} = -e_0 \otimes e_1 \otimes e_1,
+\]
+and set all other blocks to $0$. Then over every field $\F$,
+\begin{equation}\label{eq:T6_collapse}
+\sr_{\F}(T_6) \le 5 < 6 = 3 \cdot \sr_{\F}(I_2).
+\end{equation}
+
+\item \textbf{Matrix-multiplication block family $\mathcal{B}_{3 q^2} \in \{0, \pm 1\}^{3q^2 \times 3q^2 \times 3q^2}$ for all $q \ge 2$.} Let $V = M_q(\F)$ with matrix-unit basis $\{E_{i, j}\}_{i, j = 0}^{q - 1}$ and $\MM_{\langle q \rangle}(E_{i, j}, B, C) = \mathrm{tr}(E_{i, j} B C) = (B C)_{j, i}$. Partition $\{0, \dots, q - 1\} = J_1 \sqcup J_2$ with $J_1 = \{0, \dots, a - 1\}$ ($a := \lceil q/2 \rceil$) and $J_2 = \{a, \dots, q - 1\}$ ($b := \lfloor q/2 \rfloor \le a$), and define the injection $\phi : J_2 \hookrightarrow J_1$ by $\phi(a + t) := t$. On $V^3 \times V^3 \times V^3$, set every diagonal block $(u, u, u)$ to $\MM_{\langle q \rangle}$ and define the three nonzero off-diagonal blocks inside $\supp(\Mnt)$ by
+\begin{align*}
+O_{2, 1, 2}(E_{i, j}, B, C) &:= \mathbf{1}_{j \in J_1} \cdot \MM_{\langle q \rangle}(E_{i, j}, B, C), \\
+O_{1, 2, 2}(E_{i, r}, B, C) &:= \begin{cases} -\MM_{\langle q \rangle}(E_{i, \phi^{-1}(r)}, B, C) & \text{if } r \in \phi(J_2), \\ 0 & \text{otherwise}, \end{cases} \\
+O_{2, 2, 1}(E_{i, j}, B, C) &:= \mathbf{1}_{j \in J_2} \cdot \MM_{\langle q \rangle}(E_{i, \phi(j)}, B, C).
+\end{align*}
+Then over every field $\F$,
+\begin{equation}\label{eq:Bq_collapse}
+\sr_{\F}(\mathcal{B}_{3 q^2}) \le 2 q^2 + q \lceil q / 2 \rceil = \begin{cases} \frac{5}{2} q^2 & \text{if } q \text{ is even,} \\[3pt] \frac{5}{2} q^2 + \frac{1}{2} q & \text{if } q \text{ is odd} \end{cases} \,<\, 3 q^2 = 3 \cdot \sr_{\F}(\MM_{\langle q \rangle}).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), define the subspaces $H_1 := \mathrm{span}\{e_{(2, 0)}, e_{(1, 0)} + e_{(2, 1)}\} \subset \F^6$ ($\codim H_1 = 4$) and $H_2 := \{y \in \F^6 : y_{(1, 0)} + y_{(2, 0)} = 0\} \subset \F^6$ ($\codim H_2 = 1$). Evaluating $T_6$ as a trilinear form on any $(x, y, z) \in H_1 \times H_2 \times \F^6$ on the two generators of $H_1$ gives:
+\begin{align*}
+T_6(e_{(2, 0)}, y, z) &= y_{(2, 0)} z_{(2, 0)} + y_{(1, 0)} z_{(2, 0)} = (y_{(1, 0)} + y_{(2, 0)}) z_{(2, 0)} = 0, \\
+T_6(e_{(1, 0)} + e_{(2, 1)}, y, z) &= \bigl(y_{(1, 0)} z_{(1, 0)} - y_{(2, 1)} z_{(2, 1)}\bigr) + \bigl(y_{(2, 1)} z_{(2, 1)} + y_{(2, 0)} z_{(1, 0)}\bigr) \\
+&= (y_{(1, 0)} + y_{(2, 0)}) z_{(1, 0)} = 0.
+\end{align*}
+Thus $T_6|_{H_1 \times H_2 \times \F^6} \equiv 0$, so $\sr_{\F}(T_6) \le \codim H_1 + \codim H_2 = 4 + 1 = 5$.
+
+For (ii), define subspaces $H_1, H_2 \subset V^3$ by
+\begin{align*}
+H_1 &:= \mathrm{span}\bigl\{(0, 0, E_{i, j}) : i \in \{0, \dots, q - 1\},\, j \in J_1\bigr\} \\
+&\quad \oplus \mathrm{span}\bigl\{(0, E_{i, \phi(j)}, E_{i, j}) : i \in \{0, \dots, q - 1\},\, j \in J_2\bigr\}, \\
+H_2 &:= \bigl\{(B_0, B_1, B_2) \in V^3 : (B_1 + B_2)_{j, k} = 0 \text{ for all } j \in J_1,\, k \in \{0, \dots, q - 1\}\bigr\}.
+\end{align*}
+The $q |J_1| + q |J_2| = q^2$ generators of $H_1$ have all $q^2$ distinct matrix units in their third block, so $\dim H_1 = q^2$ and $\codim H_1 = 2 q^2$. The equations defining $H_2$ are linearly independent, so $\codim H_2 = q |J_1| = q \lceil q / 2 \rceil$. Let $B = (B_0, B_1, B_2) \in H_2$ and $C = (C_0, C_1, C_2) \in V^3$. Checking $\mathcal{B}_{3q^2}(A, B, C)$ on both generator types of $H_1$:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item For $A = (0, 0, E_{i, j})$ with $j \in J_1$, only blocks $(2, 2, 2)$ and $(2, 1, 2)$ contribute, giving
+\[
+\mathcal{B}_{3 q^2}(A, B, C) = (B_2 C_2)_{j, i} + (B_1 C_2)_{j, i} = \sum_{k=0}^{q - 1} (B_1 + B_2)_{j, k} (C_2)_{k, i} = 0.
+\]
+\item For $A = (0, E_{i, r}, E_{i, j})$ with $j \in J_2$ and $r := \phi(j) \in \phi(J_2) \subseteq J_1$, the contributing blocks are $(1, 1, 1)$, $(1, 2, 2)$, $(2, 2, 2)$, and $(2, 2, 1)$, yielding
+\begin{align*}
+\mathcal{B}_{3 q^2}(A, B, C) &= (B_1 C_1)_{r, i} - (B_2 C_2)_{j, i} + (B_2 C_2)_{j, i} + (B_2 C_1)_{r, i} \\
+&= \sum_{k=0}^{q - 1} (B_1 + B_2)_{r, k} (C_1)_{k, i} = 0
+\end{align*}
+because $r \in J_1$ and $B \in H_2$.
+\end{itemize}
+Therefore $\mathcal{B}_{3q^2}|_{H_1 \times H_2 \times V^3} \equiv 0$ identically over $\Z$ (hence over every field $\F$), proving $\sr_{\F}(\mathcal{B}_{3q^2}) \le \codim H_1 + \codim H_2 = 2 q^2 + q \lceil q/2 \rceil$. Since $q \ge 2$, $\lceil q/2 \rceil \le \frac{2}{3} q < q$, so this bound is strictly less than $3 q^2$.
+\end{proof}
+
+\begin{corollary}[Identical Vanishing of $\Aut(\MM_{\langle q \rangle})$-Twisted $\Hdet_1$]\label{cor:twisted_vanish}
+Let $\F$ have characteristic $2$, let $q \ge 2$, and let $(L_A, L_B, L_C) : \MM_{\langle q \rangle} \to I_R$ be any linear restriction with $3 R > 2 q^2 + q \lceil q / 2 \rceil$ (for instance the Behrend restriction of Lemma~\ref{lem:behrend} with $R = q^{2 - o(1)}$ for large $q$). Then for every block-diagonal twist $g = (g_0, g_1, g_2) \in \Aut(\MM_{\langle q \rangle})^3$, the induced $3 R \times 3 R \times 3 R$ tensor $\mathcal{T}(g) := \bigl(\bigoplus_u L_A \circ g_{u, A}, \bigoplus_v L_B \circ g_{v, B}, \bigoplus_w L_C \circ g_{w, C}\bigr) \cdot \mathcal{B}_{3 q^2}$ satisfies $\Hdet_1(\mathcal{T}(g)) = 0$ identically.
+\end{corollary}
+
+\begin{proof}
+Because $\mathcal{T}(g)$ is a linear restriction of $\mathcal{B}_{3q^2}$, monotonicity of slice rank and Theorem~\ref{thm:block_refutation}(ii) yield $\sr_{\F}(\mathcal{T}(g)) \le \sr_{\F}(\mathcal{B}_{3q^2}) \le 2 q^2 + q \lceil q/2 \rceil < 3 R$. The contrapositive of Theorem~\ref{thm:char2_hdet} forces $\Hdet_1(\mathcal{T}(g)) = 0$.
+\end{proof}
+
+\begin{remark}[$\SL_s^3$-Instability Despite Full Diagonal $I_6$]
+Recall that over $\C$, any tensor $M \in \C^{s \times s \times s}$ with $\sr_{\C}(M) = r < s$ lies in the $\SL_s(\C)^3$-nullcone (is unstable). Indeed, if $M|_{H_1 \times H_2 \times H_3} \equiv 0$ with $\codim H_i = r_i$ and $r_1 + r_2 + r_3 = r < s$, choosing complements $\C^s = W_i \oplus H_i$ and letting the $1$-parameter subgroup $\lambda(t) \in \SL_s(\C)^3$ scale $W_i$ by $t^{s - r_i}$ and $H_i$ by $t^{-r_i}$ (determinant $t^{r_i(s - r_i) - (s - r_i) r_i} = 1$) gives every nonzero entry of $\lambda(t) \cdot M$ a power of $t$ with exponent at least $s - r \ge 1$, driving $\lambda(t) \cdot M \to 0$. Contrapositively, $\SL_s(\C)^3$-semistability implies $\sr_{\C}(M) = \asr_{\C}(M) = s$ (by multiplicativity of the quantum functional $F_{1/3}$~\cite{BFGOWW19,CVZ23}). Theorem~\ref{thm:block_refutation}(i) shows that $T_6$ is $\SL_6(\C)^3$-unstable even though its entire main diagonal equals $I_6$ and its block support $\Mnt$ has a unique transversal. Exact-orbit Kempf-Ness scaling confirms this numerically on $T_6$ (marginal distance $0.788$, $F_{1/3}$ dropping to $2.24$).
+\end{remark}
+
+\subsection{Exact Border-Subrank Collapse of \texorpdfstring{$\Mnt$}{Mnt3} via Elliptic \texorpdfstring{$j$}{j}-Invariant}\label{sec:border_collapse}
+
+For tight tensors, diagonal torus degeneration gives $\underline{Q}_{\C}(M) = s$. One might ask whether non-tight unique-transversal tensors still admit a \emph{non-diagonal} $\GL_s(\C)^3$-border degeneration to $I_s$. We prove that this already fails for $\Mnt$.
+
+\begin{theorem}[Exact Border-Subrank Collapse $\underline{Q}_{\C}(\Mnt) = 2 < 3$]\label{thm:border_collapse}
+Over $\C$, the minimal non-tight unique-transversal tensor $\Mnt$ of~\eqref{eq:mnt3_def} satisfies
+\begin{equation}\label{eq:border_subrank_mnt3}
+Q_{\C}(\Mnt) = \underline{Q}_{\C}(\Mnt) = 2 < 3.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Every off-diagonal triple in~\eqref{eq:mnt3_def} contains the index $1$. Restricting $\Mnt$ to the coordinate indices $\{0, 2\}^3$ therefore yields $I_2$ exactly, proving $Q_{\C}(\Mnt) \ge 2$.
+
+To prove $\underline{Q}_{\C}(\Mnt) < 3$, form the determinant cubic $f_T(x, y, z) := \det(x T_0 + y T_1 + z T_2)$ of the mode-$3$ slices $T_0, T_1, T_2$ of a $3 \times 3 \times 3$ tensor $T$. For $T = \Mnt$, the linear pencil is tridiagonal:
+\[
+x S_0 + y S_1 + z S_2 = \begin{pmatrix} x + y & x & 0 \\ x & y & z \\ 0 & z & y + z \end{pmatrix}.
+\]
+Expanding its determinant directly gives
+\[
+f_{\Mnt}(x, y, z) = (x + y)(y^2 + y z - z^2) - x^2 (y + z) = y^3 + x y^2 + y^2 z + x y z - x^2 y - x^2 z - x z^2 - y z^2.
+\]
+Restricting to the affine chart $x = 1$ and substituting $u := y + z$ (so $z = u - y$) converts $f_{\Mnt}(1, y, u - y) = 0$ into the quadratic equation in $u$:
+\[
+-(y + 1) u^2 + (3 y^2 + 3 y - 1) u - y^2 (y + 1) = 0.
+\]
+Multiplying by $-4(y + 1)$ and completing the square yields the birational hyperelliptic model
+\begin{equation}\label{eq:hyperelliptic}
+\bigl[2(y + 1) u - (3 y^2 + 3 y - 1)\bigr]^2 = P(y) := 5 y^4 + 10 y^3 - y^2 - 6 y + 1.
+\end{equation}
+For the binary quartic $P(y) = a y^4 + b y^3 + c y^2 + d y + e$ with $(a, b, c, d, e) = (5, 10, -1, -6, 1)$, the classical quartic invariants are
+\[
+I = 12 a e - 3 b d + c^2 = 241, \qquad J = 72 a c e + 9 b c d - 27 a d^2 - 27 b^2 e - 2 c^3 = -7378,
+\]
+with $4 I^3 - J^2 = 55{,}990{,}084 - 54{,}434{,}884 = 1{,}555{,}200 = 27 \cdot 57{,}600$, so the discriminant of $P$ is
+\[
+\Disc(P) = 57{,}600 = 2^8 \cdot 3^2 \cdot 5^2 \ne 0.
+\]
+Hence $P(y)$ has four distinct complex roots, so $W^2 = P(y)$ is a smooth irreducible curve of genus $1$. Because the plane cubic $C : f_{\Mnt}(x, y, z) = 0$ is birational to $W^2 = P(y)$ via~\eqref{eq:hyperelliptic}, $C$ is irreducible of geometric genus $1$. By the genus-degree formula for plane cubics ($p_a(C) = 1$), $C$ is smooth over $\C$, with exact elliptic $j$-invariant
+\[
+j(C) = \frac{1728 \cdot 4 I^3}{4 I^3 - J^2} = \frac{13{,}997{,}521}{225} = 62{,}211.2044\dots \ne \infty.
+\]
+
+Now recall the classical Aronhold invariants $S(f)$ (degree $4$ in the cubic coefficients, hence homogeneous of degree $12$ in the tensor entries) and discriminant $\Delta(f) = T(f)^2 + 64 S(f)^3$ (homogeneous of degree $36$ in the tensor entries) of a ternary cubic~\cite{Dolgachev12}. Under $(A, B, C) \in \GL_3(\C)^3$, we have $f_{(A, B, C) \cdot T}(x, y, z) = (\det A \det B) \, f_T(C^T(x, y, z))$, so $S(f_T)^3$ and $\Delta(f_T)$ are both homogeneous of degree $36$ and scale by the identical character $(\det A \det B \det C)^{12}$. Consequently, the homogeneous degree-$36$ polynomial
+\[
+F(T) := \Delta(f_{\Mnt}) \cdot S(f_T)^3 - S(f_{\Mnt})^3 \cdot \Delta(f_T)
+\]
+vanishes identically on $\GL_3(\C)^3 \cdot \Mnt$ and therefore on its Zariski closure $\overline{\GL_3(\C)^3 \cdot \Mnt} = \overline{\End(\C^3)^3 \cdot \Mnt}$. For $T = I_3$, however, $f_{I_3}(x, y, z) = x y z$ is the nodal triangle of three lines, which satisfies $\Delta(x y z) = 0$ and $S(x y z) \ne 0$. Since $C$ is smooth, $\Delta(f_{\Mnt}) \ne 0$, and hence $F(I_3) = \Delta(f_{\Mnt}) S(x y z)^3 \ne 0$. Thus $I_3 \notin \overline{\End(\C^3)^3 \cdot \Mnt}$, proving $\underline{Q}_{\C}(\Mnt) \le 2$.
+\end{proof}
+
+\begin{remark}[Reduction Modulo Primes]
+Direct evaluation of $\nabla f_{\Mnt} = 0$ over $\overline{\F}_2$ shows that $f_{\Mnt} = 0$ is also smooth over $\overline{\F}_2$: setting $y = 0$ forces $x = z = 0$, while setting $y = 1$ gives $1 + z + z^2 = 0$ and $1 + x + x^2 = 0$ (forcing $x, z \in \F_4 \setminus \F_2$), for which $\partial_y f = 1 + x z + z^2 \in \{1, z^2\}$ is never zero. Over $\F_p$, $f_{\Mnt} = 0$ acquires singular projective points only at the odd primes $p \in \{3, 5\}$ dividing $\Disc(P) = 2^8 \cdot 3^2 \cdot 5^2$ (specifically $[1:1:1]$ over $\F_3$ and $[0:1:3], [1:2:0]$ over $\F_5$) and is smooth for all $p \ge 7$, where its projective point counts match the Weierstrass curve $V^2 = U^3 - 27 I U - 27 J$ across $p = 7, 11, 13, 17, 19, 23$.
+\end{remark}
+
+\subsection{Certified Non-Tight Strong USP Atlas (\texorpdfstring{$k = 4, 5, 6$}{k = 4, 5, 6}) and Realized Block Tensor}\label{sec:atlas}
+
+To ground the theoretical obstructions above in concrete puzzles, we exhibit certified non-tight Strong USPs at widths $k = 4, 5, 6$:
+\begin{align*}
+U_{4,\mathrm{nt}} &= \{(1,2,3,2),\, (1,1,2,1),\, (2,2,1,3),\, (2,3,2,1),\, (3,1,3,1)\}, \\
+U_{5,\mathrm{nt}} &= \{(1,1,1,2,1),\, (2,2,3,3,3),\, (2,1,1,3,1),\, (3,1,2,2,3),\\
+&\qquad (1,2,3,2,3),\, (1,2,3,3,1),\, (3,3,1,3,3),\, (2,3,3,2,1)\}, \\
+U_{6,\mathrm{nt}} &= \{(1,1,1,2,1,1),\, (2,2,3,3,3,1),\, (2,1,1,3,1,1),\, (3,1,2,2,3,1),\\
+&\qquad (1,2,3,2,3,1),\, (1,2,3,3,1,1),\, (3,3,1,3,3,1),\, (2,3,3,2,1,1),\\
+&\qquad (2,1,2,1,3,2),\, (2,3,3,3,2,2),\, (1,2,1,3,3,2),\, (1,3,1,1,3,2)\}.
+\end{align*}
+Both $U_{4,\mathrm{nt}}$ ($s = 5 = s_{\max}(4)$) and $U_{5,\mathrm{nt}}$ ($s = 8 = s_{\max}(5)$) attain the exact maximum Strong USP size at their respective widths, demonstrating that non-tightness occurs already among maximum-size puzzles.
+
+Table~\ref{tab:atlas} summarizes exact mixed-integer linear programming (MILP) Strong USP certification, Farkas LP non-tightness certification, $\F_3$-flattening ranks, proved slice ranks (via Theorem~\ref{thm:char2_hdet} and Corollary~\ref{cor:char0_lift}), and exact-orbit Kempf-Ness quantum scaling $F_{1/3}$~\cite{BFGOWW19,CVZ23}. We also test the \emph{actual} non-tight block tensor $\mathcal{B}(U_{4,\mathrm{nt}}) \subset T_{\F_3^4}$ formed by projecting $T_{\F_3^4}$ directly onto the disjoint coordinate blocks $\bigsqcup_u A_u \times \bigsqcup_v B_v \times \bigsqcup_w C_w$ (without permutation-lifting). Its dimensions are $30 \times 36 \times 44$, because the five rows of $U_{4,\mathrm{nt}}$ have unequal symbol counts, while each diagonal block $(u, u, u)$ has volume $2^8$ and $F_{1/3} = 2^{8/3}$. Exact-orbit Kempf-Ness scaling converges to machine precision (marginal residual $3.99 \times 10^{-17}$, condition numbers $(1.19, 1.34, 1.28)$) at $F_{1/3}(\mathcal{B}(U_{4,\mathrm{nt}})) = (30 \cdot 36 \cdot 44)^{1/3} = 36.220864$, strictly exceeding the diagonal-only sum $F_{1/3}(\mathcal{B}_{\mathrm{diag}}) = 5 \cdot 2^{8/3} = 31.748021$. Thus, unlike the adversarial integer tensor $\mathcal{B}_{3q^2}$ of Theorem~\ref{thm:block_refutation}, the realized group-algebra block tensor $\mathcal{B}(U_{4,\mathrm{nt}})$ exhibits full $\F_3$-flattening ranks and maximal complex Kempf-Ness scaling.
+
+\begin{table}[htb]
+\centering
+\caption{Certified non-tight Strong USP atlas ($k = 4, 5, 6$), minimal non-tight support $\Mnt$, and realized block tensor $\mathcal{B}(U_{4,\mathrm{nt}}) \subset T_{\F_3^4}$.}
+\label{tab:atlas}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Object & Shape / $(k, s)$ & Tight? (LP) & $\F_3$-flat ranks & Exact-orbit $F_{1/3}$ & Proved $\sr$ \\
+\midrule
+$\Mnt$ & $3 \times 3 \times 3$ & No ($3.00$) & $(3, 3, 3)$ & $3.00000$ & $3$ (all fields) \\
+$U_{4,\mathrm{nt}}$ & $k = 4, s = 5$ & No ($5.00$) & $(5, 5, 5)$ & $4.99999$ & $5$ ($\mathrm{char}\, 2, 0$, $\F_2$ exact) \\
+$U_{5,\mathrm{nt}}$ & $k = 5, s = 8$ & No ($8.00$) & $(8, 8, 8)$ & $7.99988$ & $8$ ($\mathrm{char}\, 2, 0$) \\
+$U_{6,\mathrm{nt}}$ & $k = 6, s = 12$ & No ($8.00$) & $(12, 12, 12)$ & $11.99944$ & $12$ ($\mathrm{char}\, 2, 0$) \\
+\midrule
+$\mathcal{B}_{\mathrm{diag}}(U_{4,\mathrm{nt}})$ & $30 \times 36 \times 44$ & Diag. only & $(30, 36, 44)$ & $31.74802$ ($5 \cdot 2^{8/3}$) & $\ge 5 \cdot 2^{8/3}$ (over $\C$) \\
+$\mathcal{B}(U_{4,\mathrm{nt}}) \subset T_{\F_3^4}$ & $30 \times 36 \times 44$ & Non-tight & $(30, 36, 44)$ & $36.22086$ (res $4\times 10^{-17}$) & Full $\F_3$-flat \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Open Problems}\label{sec:open}
+
+Theorem~\ref{thm:main_ceiling} and Corollary~\ref{cor:cksu_barrier} establish that every Strong USP algorithm in the CKSU wreath-product framework obeys $\CSUSP \le (3/2)^{4/3} \approx 1.717071$ and $\wCKSU \ge 10\log_3(2) - 4 \approx 2.309298$. This permanently seals Strong USPs well above the Coppersmith-Winograd laser barrier $2.168053$~\cite{Alman21}, yet leaves a narrow open window
+\[
+\CSUSP \in (1.671375,\, 1.717071], \qquad \wCKSU \in [2.309298,\, 2.371339)
+\]
+below the current matrix multiplication exponent $2.371339$~\cite{ADWXXZ25}. By Theorem~\ref{thm:global_opt}, closing this remaining $0.0457$ capacity gap cannot be achieved by changing the ambient finite abelian group $G$ or the prime characteristic $p$ within the slice-rank embedding of Lemma~\ref{lem:group_proj}.
+
+Three questions remain open:
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+\item \emph{Non-abelian ambient group algebras.} Lemma~\ref{lem:group_proj} applies verbatim to any finite non-abelian group $G$. While $D_4$ and $Q_8$ give $B \le 1.877920$ via Jennings filtrations, does there exist any finite non-abelian group $G$ and field $\F$ for which $\asr_{\F}(T_G) / (|G| - 1)^{2/3} < (3/2)^{4/3}$? A positive answer would immediately sharpen Theorem~\ref{thm:main_ceiling} without altering the proof architecture.
+\item \emph{Realized group-algebra block tensors versus abstract counterexamples.} Theorem~\ref{thm:block_refutation} shows that arbitrary off-diagonal blocks supported on a non-tight Strong USP can reduce slice rank to $\frac{5}{2} q^2 < 3 q^2$, whereas the realized block tensor $\mathcal{B}(U_{4,\mathrm{nt}}) \subset T_{\F_3^4}$ achieves maximal Kempf-Ness scaling $(30 \cdot 36 \cdot 44)^{1/3}$. Does the realized group-algebra block tensor $\mathcal{B}(U) \subset T_{G^k}$ of a genuine non-tight Strong USP $U$ ever suffer slice-rank collapse over $\F_p$, or does the algebraic structure of $T_{G^k}$ prevent the cancellations used in $\mathcal{B}_{3q^2}$?
+\item \emph{Closing the window $(1.671375, 1.717071]$.} Can constructive Strong USPs exceed $C > 1.671375$ (for instance through non-tight or high-width constructions beyond current SAT/IP search limits~\cite{AJX23,AL23}), or can higher-order tensor invariants beyond slice rank push the upper bound on $\CSUSP$ below $1.671375$?
+\end{enumerate}
+
+\subsection{Formal Verification in Lean 4}\label{sec:lean4}
+
+The main algebraic and combinatorial theorems of Sections~\ref{sec:main_bound} and~\ref{sec:nontight} are formalized without black-box assumptions in the standalone Lean~4 (v4.33.1, Mathlib) module \texttt{Post2026PnP/StrongUSPCapacityBound.lean} ($1{,}796$ lines, $45$ public theorems and lemmas). The module compiles with zero warnings, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero heartbeat overrides, and \texttt{\#print axioms} confirms that every public declaration depends only on the standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Table~\ref{tab:lean4} maps each formalized result to its corresponding paper statement.
+
+\begin{table}[htb]
+\centering
+\caption{Machine-verified theorems in \texttt{Post2026PnP/StrongUSPCapacityBound.lean} (Lean~4 v4.33.1, zero warnings).}
+\label{tab:lean4}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean 4 Declaration & Formalized Statement \\
+\midrule
+Lemma~\ref{lem:group_proj} & \texttt{permLift\_zero\_off\_diagonal} & Permutation-lifting eliminates all off-diagonal triples \\
+Lemma~\ref{lem:group_proj} & \texttt{balanced\_local\_susp\_embeds\_groupTensorF2} & Exact $\F_2^2$ coordinate embedding into $T_{\F_2^{2K}}$ \\
+Sec.~\ref{sec:prelim}, Thm.~\ref{thm:main_ceiling} & \texttt{tao\_diagonal\_sliceRank\_ge} & Tao diagonal slice-rank lower bound over any field \\
+Theorem~\ref{thm:main_ceiling} & \texttt{groupTensorF2Pow\_sliceRank\_le} & $\sr_{\F_2}(T_{\F_2^m}) \le 3 \sum_{w \le m/3} \binom{m}{w} \le 3 (3/2^{2/3})^m$ \\
+Lemma~\ref{lem:behrend} & \texttt{behrend\_3ap\_free}, \texttt{behrend\_coordinate\_restriction} & Behrend 1946 3-AP-free set and $\MM_{\langle Q \rangle} \ge I_{m|B|}$ \\
+Theorem~\ref{thm:main_ceiling} & \texttt{strong\_usp\_factorial\_bound} & $(s!)^{1/(sk)} \le (3/2)^{4/3}$ for all Strong USPs \\
+Theorem~\ref{thm:main_ceiling} & \texttt{strong\_usp\_card\_lt\_exp\_three\_halves} & $|U| < e \cdot (3/2)^{4k/3}$ for all $k \ge 0$ \\
+Corollary~\ref{cor:cksu_barrier} & \texttt{cksu\_omega\_ge\_ten\_log3\_two\_sub\_four} & $\wCKSU \ge 10\log_3(2) - 4 > 2.30929$ (min at $m = 4$) \\
+Theorem~\ref{thm:char2_hdet} & \texttt{char2\_hdet1\_ne\_zero\_implies\_sliceRank\_eq} & $\Hdet_1(M) \ne 0 \implies \sr_{\F}(M) = s$ in char $2$ \\
+Corollary~\ref{cor:char0_lift} & \texttt{strong\_usp\_support\_tensor\_char2\_sliceRank\_eq} & $\sr_{\F}(M(U)) = |U|$ for every Strong USP in char $2$ \\
+Theorem~\ref{thm:block_refutation}(i) & \texttt{T6\_sliceRank\_le\_five} & $\sr_{\F}(T_6) \le 5 < 6$ over every commutative ring \\
+Theorem~\ref{thm:block_refutation}(ii) & \texttt{block\_tensor\_B3q2\_sliceRank\_refutation} & $\sr_{\F}(\mathcal{B}_{3q^2}) \le 2q^2 + q\lceil q/2 \rceil < 3q^2$ ($q \ge 2$) \\
+Corollary~\ref{cor:twisted_vanish} & \texttt{twisted\_B3q2\_hdet1\_eq\_zero} & $\Hdet_1(T) = 0$ for all restrictions of $\mathcal{B}_{3q^2}$ ($R > \text{bound}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Alman21}
+J.~Alman,
+\emph{Limits on the universal method for matrix multiplication},
+Theory of Computing \textbf{17} (2021), Paper 1, 1-30.
+
+\bibitem{ADWXXZ25}
+J.~Alman, R.~Duan, V.~Vassilevska Williams, Y.~Xu, Z.~Xu, and R.~Zhou,
+\emph{More asymmetry yields faster matrix multiplication},
+in Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025), 2005-2039.
+
+\bibitem{ASU13}
+N.~Alon, A.~Shpilka, and C.~Umans,
+\emph{On sunflowers and matrix multiplication},
+Computational Complexity \textbf{22} (2013), no.~2, 219-243.
+
+\bibitem{AJX23}
+M.~Anderson, Z.~Ji, and A.~Y.~Xu,
+\emph{Matrix multiplication: verifying strong uniquely solvable puzzles},
+arXiv:2301.00074 (2023).
+
+\bibitem{AL23}
+M.~Anderson and V.~Le,
+\emph{Efficiently-verifiable strong uniquely solvable puzzles and matrix multiplication},
+arXiv:2307.06463 (2023).
+
+\bibitem{Behrend46}
+F.~A.~Behrend,
+\emph{On sets of integers which contain no three terms in arithmetical progression},
+Proceedings of the National Academy of Sciences \textbf{32} (1946), no.~12, 331-332.
+
+\bibitem{BCGNSU17}
+J.~Blasiak, T.~Church, H.~Cohn, J.~A.~Grochow, E.~Naslund, W.~F.~Sawin, and C.~Umans,
+\emph{On cap sets and the group-theoretic approach to matrix multiplication},
+Discrete Analysis \textbf{2017}:3, 27~pp., arXiv:1605.06702.
+
+\bibitem{BFGOWW19}
+P.~B\"{u}rgisser, C.~Franks, A.~Garg, R.~Oliveira, M.~Walter, and A.~Wigderson,
+\emph{Towards a theory of non-commutative optimization: geodesic $1$st and $2$nd order methods for moment maps and polytopes},
+in Proceedings of the 60th IEEE Symposium on Foundations of Computer Science (FOCS 2019), 845-861.
+
+\bibitem{CVZ23}
+M.~Christandl, P.~Vrana, and J.~Zuiddam,
+\emph{Universal points in the asymptotic spectrum of tensors},
+Journal of the American Mathematical Society \textbf{36} (2023), no.~1, 31-79.
+
+\bibitem{CKSU05}
+H.~Cohn, R.~Kleinberg, B.~Szegedy, and C.~Umans,
+\emph{Group-theoretic algorithms for matrix multiplication},
+in Proceedings of the 46th IEEE Symposium on Foundations of Computer Science (FOCS 2005), 379-388, arXiv:math/0511460.
+
+\bibitem{CU03}
+H.~Cohn and C.~Umans,
+\emph{A group-theoretic approach to fast matrix multiplication},
+in Proceedings of the 44th IEEE Symposium on Foundations of Computer Science (FOCS 2003), 438-449.
+
+\bibitem{CLP17}
+E.~Croot, V.~F.~Lev, and P.~P.~Pach,
+\emph{Progression-free sets in $\Z_4^n$ are exponentially small},
+Annals of Mathematics \textbf{185} (2017), no.~1, 331-337.
+
+\bibitem{Dolgachev12}
+I.~V.~Dolgachev,
+\emph{Classical Algebraic Geometry: A Modern View},
+Cambridge University Press, 2012.
+
+\bibitem{EG17}
+J.~S.~Ellenberg and D.~Gijswijt,
+\emph{On large subsets of $\F_q^n$ with no three-term arithmetic progression},
+Annals of Mathematics \textbf{185} (2017), no.~1, 339-343.
+
+\bibitem{GKZ94}
+I.~M.~Gelfand, M.~M.~Kapranov, and A.~V.~Zelevinsky,
+\emph{Discriminants, Resultants, and Multidimensional Determinants},
+Birkh\"{a}user, Boston, 1994.
+
+\bibitem{Jennings41}
+S.~A.~Jennings,
+\emph{The structure of the group ring of a $p$-group over a modular field},
+Transactions of the American Mathematical Society \textbf{50} (1941), 175-185.
+
+\bibitem{Kleinberg16}
+R.~Kleinberg,
+\emph{A nearly tight upper bound on tri-colored sum-free sets in characteristic $2$},
+arXiv:1605.08416 (2016).
+
+\bibitem{KSS18}
+R.~Kleinberg, W.~F.~Sawin, and D.~E.~Speyer,
+\emph{The growth rate of tri-colored sum-free sets},
+Discrete Analysis \textbf{2018}:12, 10~pp., arXiv:1607.00047.
+
+\bibitem{NS17}
+E.~Naslund and W.~F.~Sawin,
+\emph{Upper bounds for sunflower-free sets},
+Forum of Mathematics, Sigma \textbf{5} (2017), e15, arXiv:1606.09575.
+
+\bibitem{Pratt24}
+K.~Pratt,
+\emph{On generalized corners and matrix multiplication},
+in Proceedings of the 15th Innovations in Theoretical Computer Science Conference (ITCS 2024), arXiv:2309.03878.
+
+\bibitem{Sawin18}
+W.~F.~Sawin,
+\emph{Bounds for matchings in nonabelian groups},
+Electronic Journal of Combinatorics \textbf{25} (2018), no.~4, P4.23, arXiv:1702.00905.
+
+\bibitem{Strassen87}
+V.~Strassen,
+\emph{Relative bilinear complexity and matrix multiplication},
+Journal f\"{u}r die reine und angewandte Mathematik \textbf{375/376} (1987), 406-443.
+
+\bibitem{Strassen91}
+V.~Strassen,
+\emph{Degeneration and complexity of bilinear maps: some asymptotic spectra},
+Journal f\"{u}r die reine und angewandte Mathematik \textbf{413} (1991), 127-180.
+
+\bibitem{Tao16}
+T.~Tao,
+\emph{A symmetric formulation of the Croot-Lev-Pach-Ellenberg-Gijswijt capset bound},
+blog post, May 18, 2016.
+
+\end{thebibliography}
+}
+
+\end{document}
